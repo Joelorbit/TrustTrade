@@ -1,0 +1,36 @@
+name: Feature task
+description: Track one reviewable TrustTrade feature
+title: "[Feature]: "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: Who needs this and what should they be able to do?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable behavior that must be true to close this issue.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: One person directly responsible for the work.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Verification and dependencies
+      description: Tests/manual checks and issues that must land first.
+    validations:
+      required: true
