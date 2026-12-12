@@ -6,6 +6,7 @@ export const metadata: Metadata = {
 	title: "TrustTrade — Clear terms. Shared progress.",
 	description:
 		"A shared record for buyers and sellers to agree on terms, track each step, and resolve issues clearly.",
+	referrer: "no-referrer",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -45,8 +45,8 @@ export default function Home() {
 					<a href="#how-it-works">How it works</a>
 					<a href="#sample-deal">Sample deal</a>
 				</nav>
-				<a className="header-link" href="#get-started">
-					Get started <span aria-hidden="true">↗</span>
+				<a className="header-link" href="/sign-up">
+					Create a deal <span aria-hidden="true">↗</span>
 				</a>
 			</header>
 
@@ -66,8 +66,8 @@ export default function Home() {
 						track of each step, and know what happens next.
 					</p>
 					<div className="hero-actions">
-						<a className="button button-primary" href="#sample-deal">
-							See how a deal works <span aria-hidden="true">→</span>
+						<a className="button button-primary" href="/sign-up">
+							Create your first deal <span aria-hidden="true">→</span>
 						</a>
 						<a className="text-link" href="#how-it-works">
 							Explore the steps

@@ -1,0 +1,78 @@
+# Shared Supabase setup
+
+This guide is for the repository owner and teammates connecting the TrustTrade MVP to one shared demo database. The repo contains the migrations and app configuration; creating the hosted project and granting people access must be done by someone with permission in the Supabase organization.
+
+## 1. Create the shared project
+
+Create one Supabase project on the Free plan for development and synthetic demo data. Invite the repository owner and developers to the Supabase organization/project with the least access they need; Developer access is enough for normal project work. Keep one or two trusted owners/admins responsible for project settings and recovery.
+
+Supabase currently lists unlimited team members on Free. The plan includes a 500 MB database and 1 GB of storage, pauses inactive projects after one week, and does not include automatic backups. Treat it as a class/demo environment, use synthetic records, and export anything important. Check [current Supabase pricing](https://supabase.com/pricing) before relying on a limit.
+
+## 2. Apply database migrations
+
+Open the project's SQL Editor and run both files in order:
+
+1. `supabase/migrations/202612130001_initial_schema.sql`
+2. `supabase/migrations/202612130002_transaction_commands.sql`
+
+The second migration adds the atomic deal commands, invite expiry/reissue, the private `deal-evidence` bucket and access policies, idempotency records, and dispute/terms version fields. Do not run only the first migration for the current app.
+
+Afterward, confirm the `public.deals`, `public.deal_events`, `public.simulated_ledger_entries`, and `public.evidence_items` tables exist and that the `deal-evidence` bucket is private. No service-role key is needed by this application.
+
+## 3. Configure Auth redirects
+
+In Authentication settings:
+
+- Enable the Email provider and email/password sign-in.
+- Set the local Site URL to `http://localhost:3000`.
+- Add `http://localhost:3000/auth/callback` as an allowed redirect URL.
+- For a deployed demo, set its Site URL and add its exact `/auth/callback` URL too.
+
+The signup flow sends a confirmation email when confirmations are enabled. Confirm the address before testing invitation acceptance. Do not use real transaction evidence or sensitive personal information in the demo.
+
+## 4. Configure each developer's local app
+
+Each developer copies `.env.example` to `.env.local` and fills in their own local file:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+Use the project URL and publishable key shown by Supabase. The publishable key is intended for the app's browser/server client and is safe to include in these public-prefixed variables when RLS is enabled. Never place a service-role/secret key in `.env.local`, `NEXT_PUBLIC_*`, source control, a PR, or a screenshot.
+
+Then run:
+
+```bash
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`, create a test account, and use a second test account to accept a deal invitation. The README lists the quality checks.
+
+## 5. Grant app administrator access
+
+Administrator permission comes from trusted Supabase `app_metadata`, never from a user-editable profile. A trusted project owner can set it in the SQL Editor for the chosen administrator's Auth user ID:
+
+```sql
+update auth.users
+set raw_app_meta_data = jsonb_set(
+  coalesce(raw_app_meta_data, '{}'::jsonb),
+  '{role}',
+  '"admin"'::jsonb,
+  true
+)
+where id = 'AUTH_USER_UUID';
+```
+
+Replace the example with the intended user's Auth ID. Have that user sign out and back in to refresh their claims. Do not grant this role to ordinary buyers or sellers.
+
+## 6. Finish the owner release checklist
+
+- Confirm each collaborator's GitHub and Supabase invitations are accepted.
+- Check each person can run the app with their own `.env.local`.
+- Protect `main` where the repository plan allows; require passing CI and a review by someone other than the PR author.
+- Run the buyer/seller smoke flow with synthetic accounts: create → accept → payment reference → seller statement → delivery evidence → buyer confirmation; then run a separate dispute and administrator-resolution flow.
+- Record the migration date, project owner, and demo limitations in the release notes. Do not commit project credentials.
+- Choose a demo host only after confirming the host's current free-plan terms. Deployment and the live Supabase project are not configured by a code-only change.

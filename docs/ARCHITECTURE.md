@@ -5,12 +5,12 @@ This is the starter architecture selected for the first release. Keep the first 
 ## Stack
 
 - **Web app:** Next.js App Router, React, and TypeScript.
-- **Database, authentication, and evidence storage:** Supabase free project (PostgreSQL, Supabase Auth, private Storage bucket when upload work begins).
-- **UI:** Tailwind CSS with the current TrustTrade palette and accessible responsive shell. UI/UX is owned by BeteLhem.
-- **Testing and CI:** Vitest for domain rules; Biome for lint/format; GitHub Actions for lint, typecheck, tests, and production build.
-- **Hosting:** local development first. A free web host can be added after the database/auth flow works; review its free-tier terms before deployment.
+- **Database, authentication, and evidence storage:** Supabase Free project (PostgreSQL, Supabase Auth, and a private Storage bucket).
+- **UI:** Tailwind CSS with the TrustTrade palette and responsive layouts. BeteLhem owns the product design review and usability feedback.
+- **Testing and CI:** Vitest for domain rules; a PostgreSQL CI job applies migrations and checks database behavior/RLS; Biome for lint/format; GitHub Actions for typecheck and production build.
+- **Hosting:** local development plus a shared Supabase project. Select a free web host after the team agrees on a demo target and verifies its current limits.
 
-The Supabase free tier currently includes a 500 MB database, 1 GB file storage, and up to 50,000 monthly active users. Projects pause after one week of inactivity and do not include automatic backups, so treat this as a class/demo environment, use synthetic data, and export important demo data. Recheck limits before relying on it. See [current Supabase pricing](https://supabase.com/pricing).
+Supabase currently lists a 500 MB database, 1 GB file storage, 50,000 monthly active users, and unlimited team members on Free. Projects pause after one week of inactivity and do not include automatic backups, so treat this as a class/demo environment, use synthetic data, and export important demo data. Recheck limits before relying on it. See [current Supabase pricing](https://supabase.com/pricing).
 
 ## Request and data flow
 
@@ -32,7 +32,7 @@ The browser uses only the Supabase publishable key. Never put a Supabase service
 
 `draft -> awaiting_acceptance -> awaiting_payment_evidence -> payment_review -> awaiting_delivery -> awaiting_buyer_confirmation -> completed`
 
-Parties can open a dispute from active states. A trusted administrator records a resolution. Draft cancellation and invite expiry are separate paths. The pure rules live in `src/features/deals/domain/deal-lifecycle.ts`; server code must load the actor's real role and participant relationship before calling them. A browser-supplied role or creator flag is never authorization.
+Parties can open a dispute from active states. A trusted administrator records a resolution and can resume the exact state that was paused, cancel, or complete the demo record. Invite expiry is recorded when a creator loads their dashboard or an invite is reviewed. The pure rules live in `src/features/deals/domain/deal-lifecycle.ts`; server code must load the actor's real role and participant relationship before calling them. A browser-supplied role or creator flag is never authorization.
 
 For the MVP, the buyer submits a payment reference and the seller confirms whether they received payment. The audit record describes that party action; TrustTrade does not claim to verify that funds reached an account. The journal is append-only at the application boundary and marked simulation-only. No real funds, bank credentials, or provider integration are in scope.
 
@@ -44,10 +44,10 @@ For the MVP, the buyer submits a payment reference and the seller confirms wheth
 - `deal_events` record actor, action, timestamp, and idempotency key.
 - `simulated_ledger_entries` link to a deal event and have a database check that requires `simulation_only = true`.
 - `evidence_items` store metadata only; uploaded bytes belong in a private storage bucket, not a public URL.
-- `disputes` keep reason and resolution history.
+- `disputes` keep reason, outcome, resolver, resolution time, and resolution history.
 
 For an action with multiple writes, use one short PostgreSQL transaction: lock or compare-and-swap the deal row, verify the current state, enforce role checks, write the state/event/ledger entry, and rely on a unique idempotency key to make retries safe. Do not let separate UI requests independently update status and journal rows.
 
 ## Current code boundary
 
-The starter has a running marketing/demo shell, cookie-aware Supabase client helpers, an initial RLS-enabled schema, and tested pure lifecycle rules. It does **not** yet have sign-in screens, deal CRUD, invitation redemption, uploaded evidence, dispute administration, or live data queries. The team task board lists the next implementation slices.
+The repository now contains email/password auth, verified server claims, RLS-protected queries, private invitation links, versioned terms, deal lifecycle commands, private evidence storage, dispute administration, and the simulation ledger. The shared hosted Supabase project and production/demo host still need owner configuration; see [the setup runbook](SUPABASE_SETUP.md). Do not use real money or evidence in the current MVP.

@@ -1,6 +1,6 @@
 -- TrustTrade initial schema. All payment data is simulated; no funds move.
--- Authenticated users can read only their deal records. Writes are intentionally
--- disabled until the server-side commands and authorization policies are added.
+-- Authenticated users can read only deals they participate in. Direct client
+-- table writes stay closed; migration 202612130002 adds narrowly scoped RPCs.
 
 create type public.deal_status as enum (
   'draft',

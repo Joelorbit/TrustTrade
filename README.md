@@ -6,14 +6,14 @@ TrustTrade is a web platform for buyers and sellers to record agreed terms, paym
 
 > **MVP boundary:** TrustTrade records transaction events and uses a simulated escrow ledger for learning and demonstration. It does not hold, receive, or transfer real money. Payment-provider integrations are future work and require separate security, operational, and applicable Ethiopian regulatory review.
 
-This README is the shared project plan. The initial implementation uses TypeScript, Next.js, and a free Supabase PostgreSQL project. See [the architecture baseline](docs/ARCHITECTURE.md) and [team delivery board](docs/TEAM_TASKS.md) for code boundaries and named assignments.
+This README is the shared project plan. The implementation uses TypeScript, Next.js, and a free Supabase PostgreSQL project. See [the architecture baseline](docs/ARCHITECTURE.md), [shared Supabase setup guide](docs/SUPABASE_SETUP.md), and [team delivery board](docs/TEAM_TASKS.md) for code boundaries, environment setup, and named assignments.
 
 ## Stack and local setup
 
 - Next.js App Router, React, and TypeScript.
-- Supabase PostgreSQL, Auth, and private Storage for the planned MVP.
+- Supabase PostgreSQL, Auth, and private Storage.
 - Tailwind CSS, Biome, Vitest, and GitHub Actions CI.
-- Local development runs without cloud credentials. Add Supabase only when working on authenticated data features.
+- The marketing page and domain tests run without cloud credentials. Sign-in, deals, storage, and the dispute queue need the shared Supabase project configured locally.
 
 Requirements: Node.js 20.9 or newer and npm.
 
@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. Quality checks:
+Open `http://localhost:3000`. The GitHub Actions workflow checks lint, TypeScript, domain tests, a production build, and the database migrations/authorization commands against PostgreSQL:
 
 ```bash
 npm run lint
@@ -31,9 +31,11 @@ npm test
 npm run build
 ```
 
-To connect a Supabase project, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Apply the migration in `supabase/migrations/` using the Supabase SQL editor. Never add a service-role key to the browser or commit `.env.local`.
+GitHub Actions also applies both migrations to a disposable PostgreSQL database and runs the RLS/transaction checks in `supabase/tests/transaction_commands.sql`. To run that integration script locally, point `TRUSTTRADE_TEST_DATABASE_URL` at a disposable Supabase database that already has both migrations applied, then run `npm run test:db`. The script rolls back its test accounts and rows when it finishes.
 
-The Supabase free plan currently includes a 500 MB database and 1 GB storage, and pauses projects after a week of inactivity. It has no automatic backups; use synthetic demo data and export anything important. Verify current limits before deployment in [Supabase pricing](https://supabase.com/pricing).
+To connect a Supabase project, follow [the shared Supabase setup guide](docs/SUPABASE_SETUP.md). Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL`. Apply migrations `202612130001_initial_schema.sql` and `202612130002_transaction_commands.sql` in that order. Never add a service-role key to the browser or commit `.env.local`.
+
+The current Supabase Free plan lists a 500 MB database, 1 GB storage, unlimited team members, pauses after one week of inactivity, and no automatic backups. Use synthetic demo data and export anything important. Verify current limits before deployment in [Supabase pricing](https://supabase.com/pricing).
 
 ## Project goals
 
@@ -106,48 +108,48 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 
 ### 2. Discover and design
 
-- [ ] Map buyer, seller, and administrator journeys, including decline, cancellation, expiry, and dispute paths.
-- [ ] Agree on terminology, required deal fields, status transitions, and who may perform each action.
-- [ ] Sketch the key screens: create deal, review/accept terms, deal timeline, add evidence, confirm delivery, dispute, and admin resolution.
+- [x] Map buyer, seller, and administrator journeys, including decline, cancellation, expiry, and dispute paths.
+- [x] Define terminology, required deal fields, status transitions, and who may perform each action in the app and migrations.
+- [x] Implement responsive baseline screens for deal creation/review, invitation acceptance, timeline, evidence, delivery, disputes, and admin resolution. BeteLhem's design review and any wireframe refinements remain team work.
 - [ ] Review flows with the team before implementation; include mobile layouts, keyboard use, readable contrast, and clear error messages.
-- [ ] Define a minimal data model and API boundaries; document decisions that affect multiple contributors.
+- [x] Define a minimal data model and API boundaries; document decisions that affect multiple contributors.
 
 ### 3. Establish the foundation
 
 - [x] Scaffold the chosen app and add local setup and environment-variable documentation.
 - [x] Set up lint, typecheck, build checks, starter lifecycle tests, and a CI workflow.
-- [ ] Establish authentication and server-side authorization for buyer, seller, and administrator actions.
+- [x] Add email/password auth, verified server claims, server-side authorization, RLS, and role-checked database commands.
 - [x] Add a safe demo landing page with clearly labeled synthetic sample content.
-- [ ] Agree on migration, error handling, logging, and secret-management conventions.
+- [x] Document migration order, generic user-facing error handling, and secret-management conventions. Avoid logging credentials, invite tokens, or evidence contents.
 
 ### 4. Build the deal flow
 
-- [ ] Implement deal creation, validation, private invitation link, and terms review.
-- [ ] Store accepted terms and any later proposed revisions with clear version history and party acceptance.
-- [ ] Implement allowed status transitions and a transaction timeline with actor and timestamp.
-- [ ] Make links revocable/expirable and avoid exposing personal details in the URL or page preview.
-- [ ] Add buyer/seller screens with responsive and accessible interaction states.
+- [x] Implement deal creation, validation, a private invitation link, and a pre-share terms review.
+- [x] Store accepted terms and proposed revisions with version history and both-party acceptance.
+- [x] Implement allowed status transitions and a transaction timeline with actor and timestamp.
+- [x] Make links revocable/expirable and avoid exposing deal terms before sign-in.
+- [x] Add buyer/seller screens with responsive layouts and accessible form feedback. Team usability review remains open.
 
 ### 5. Add verification and resolution
 
-- [ ] Add payment evidence and review states, with clear simulated-payment language throughout the UI and demo.
-- [ ] Add delivery evidence, receipt confirmation, and dispute creation/resolution.
-- [ ] Record ledger entries as append-only events; correct mistakes with compensating events rather than editing history.
-- [ ] Make payment submissions idempotent and concurrency-safe so retries or simultaneous requests cannot duplicate a ledger effect.
-- [ ] Restrict evidence access to the relevant parties and authorized administrators; validate file type/size if uploads are supported.
+- [x] Add payment evidence and seller review states, with clear simulated-payment language throughout the UI.
+- [x] Add delivery evidence, receipt confirmation, dispute evidence, and administrator resolution.
+- [x] Record simulation ledger entries alongside audit events in atomic database commands.
+- [x] Make state-changing requests idempotent and serialize deal updates with row locks so duplicate submissions cannot duplicate ledger effects.
+- [x] Restrict evidence access to participants and authorized administrators; validate file signatures, type, and size.
 
 ### 6. Verify, review, and harden
 
-- [ ] Add automated tests alongside features; cover business rules, access controls, and failure cases (see Quality checks).
-- [ ] Run the documented format, lint, build, and test commands locally and in CI.
-- [ ] Walk through the complete buyer and seller demo, including rejected payment evidence and a dispute.
-- [ ] Review privacy, share-link handling, upload validation, authorization, and logs; remove secrets and real user/payment data.
-- [ ] Fix high-priority bugs, inspect accessibility and mobile behavior, and record known limitations.
+- [x] Add automated domain and database integration checks for lifecycle behavior, access controls, idempotent retries, evidence privacy, and dispute outcomes.
+- [x] Run the documented lint, typecheck, unit test, build, and disposable PostgreSQL migration checks locally; GitHub Actions repeats them on pushes and PRs.
+- [ ] Walk through the UI against a configured shared Supabase project with the buyer and seller demo accounts; test rejected payment and dispute screens.
+- [x] Review privacy, share-link handling, upload validation, database authorization, and secret handling. No credentials or real buyer/payment data are in the repo.
+- [ ] Have BeteLhem and a developer inspect mobile/keyboard behavior and record any follow-up usability issues.
 
 ### 7. Release and learn
 
-- [ ] Confirm the release scope, migration/backup approach if applicable, and deployment configuration.
-- [ ] Publish setup, demo, and limitations documentation; use only synthetic demo accounts/data.
+- [ ] Confirm the actual shared project's migration/backup approach and deployment configuration.
+- [x] Publish setup, demo, and limitations documentation; use only synthetic demo accounts/data.
 - [ ] Deploy to the agreed environment and run a short smoke check of sign-in, deal creation, acceptance, evidence, and dispute flows.
 - [ ] Tag or otherwise identify the demo release, summarize changes, and capture feedback as prioritized issues.
 - [ ] Review what worked and update ownership, roadmap, and risks before the next iteration.
@@ -177,8 +179,8 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 ### Automated coverage
 
 - **Unit:** required fields and validation; lifecycle transition rules; agreement version acceptance; ledger arithmetic and append-only behavior.
-- **Integration:** buyer/seller/admin permissions; expired or revoked links; evidence access; dispute resolution; database rollback and error cases.
-- **Concurrency:** repeated/idempotency-key requests and simultaneous payment-verification attempts produce one effective ledger outcome.
+- **Database integration:** `supabase/tests/transaction_commands.sql` checks buyer/seller/admin permissions, private evidence policies, invitation expiry, term revisions, idempotent retries, and dispute resolution. CI applies both migrations to disposable PostgreSQL before running it.
+- **Concurrency:** database commands lock deal rows and use unique idempotency/event keys. The current integration suite checks sequential retries and duplicate-effect prevention; a multi-session race check remains part of TT-04 review before release.
 - **End-to-end or manual smoke:** create deal → accept terms → submit/review simulated payment evidence → record delivery → confirm or dispute → inspect history.
 - **CI:** run the repository's chosen formatting, lint, type/build, and test checks on every PR. Add dependency/security checks if practical for the selected stack.
 
@@ -221,7 +223,8 @@ Consider provider integration, a fuller marketplace, notifications, richer dispu
 
 Starter foundation is pushed; feature development follows the [team task board](docs/TEAM_TASKS.md).
 
-- **Current phase:** Foundation and feature ownership
-- **Next milestone:** Supabase project setup and first feature PRs
-- **Implemented:** Responsive demo shell, initial RLS-enabled schema, cookie-aware Supabase helpers, deal lifecycle rules, unit tests, CI, task/PR templates
-- **Not implemented yet:** Sign-in screens, database-backed deal creation, invitation redemption, evidence uploads, dispute workflow, live payment integration
+- **Current phase:** Core MVP implementation is ready for shared-project setup and teammate review.
+- **Next milestone:** Owner creates/configures the shared Supabase project, applies both migrations, and verifies the guided UI smoke flow.
+- **Implemented in the repository:** Email/password auth, verified claims, RLS and transactional RPCs, private invitation create/accept/revoke/reissue/expiry, versioned terms, idempotent payment evidence and seller review, private file evidence, delivery confirmation, disputes/admin queue, simulated ledger, responsive screens, unit/database integration tests, and CI.
+- **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, first human teammate review/usability pass, GitHub issue assignments after collaborator invites are accepted, and free-host deployment.
+- **Out of MVP scope:** Real payment custody, provider integration, and claims of regulated escrow.
