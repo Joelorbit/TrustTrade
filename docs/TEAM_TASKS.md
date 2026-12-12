@@ -1,16 +1,23 @@
 # Team delivery board
 
-Use this as the source list for GitHub Issues. Create one issue per task below, copy its acceptance criteria into that issue, assign the named owner, and link pull requests back to it. Keep status current here or in GitHub Projects. Only the repository owner merges to `main` after review and CI.
+GitHub Issues #1–#6 are created from this board. Keep each issue's state and assignee current, link pull requests back to it, and update this page when ownership or sequencing changes. Only the repository owner merges to `main` after review and CI.
+
+All six issues belong to the [TrustTrade MVP milestone](https://github.com/Joelorbit/TrustTrade/milestone/1). GitHub labels `status: ready` and `status: blocked` mirror the current starting states below.
 
 **Status key:** `READY` = can be started; `BLOCKED` = dependency incomplete; `IN PROGRESS` = active; `REVIEW` = PR open; `DONE` = acceptance criteria met and merged.
 
 The starter foundation is pushed first. The following work is the remaining 60–70% of the MVP, broken into separate PRs so each person owns a clear result.
 
+GitHub assigned #1 to the repository owner and #6 to Surafel. Assignments for BeteLhem, Ermias, Frehiwet, and Lidet are named in their issues but GitHub did not accept the assignments while those collaborator invitations are pending. Once each person accepts the repository invitation, assign them to the matching issue (#2–#5).
+
 ## Owner — project coordination and environment
 
 **Task TT-01 · Own project setup, Supabase environment, and release tracking**
 
+**GitHub:** [Issue #1](https://github.com/Joelorbit/TrustTrade/issues/1) · **GitHub assignee:** `@Joelorbit`
+
 **Status:** READY · **Depends on:** foundation on `main`
+
 **Purpose:** make the shared project usable by all developers without leaking credentials.
 
 Steps:
@@ -19,16 +26,19 @@ Steps:
 2. Confirm email/password sign-in settings and project URL/publishable key; each developer stores local values only in ignored `.env.local`.
 3. Confirm the README setup steps work for a new teammate. Never commit keys, screenshots of dashboard secrets, or real buyer/payment data.
 4. Protect `main` where GitHub settings allow; require CI and one teammate review for feature PRs.
-5. Create/assign the tasks below as GitHub Issues, keep dependencies/status current, and coordinate reviews across feature boundaries.
+5. Keep issues #1–#6 and their dependencies/status current; assign issues #2–#5 after the pending collaborator invitations are accepted.
 6. After MVP acceptance, deploy the demo using a free plan that fits the project's use and terms; document pause/backup limitations.
 
-Done when: every teammate can run the app; DB migration is applied to the shared demo project; secrets remain out of Git; all feature tasks have an owner and issue; release/demo steps are documented.
+Done when: every teammate can run the app; DB migration is applied to the shared demo project; secrets remain out of Git; each feature issue is assigned to its intended owner; release/demo steps are documented.
 
 ## BeteLhem — UI/UX
 
 **Task TT-02 · Finalize the buyer, seller, and dispute user flows and UI system**
 
+**GitHub:** [Issue #2](https://github.com/Joelorbit/TrustTrade/issues/2) · **Intended owner:** `@BeteLhem401`
+
 **Status:** READY · **Depends on:** foundation on `main`
+
 **Purpose:** own the product experience and give developers approved screen behavior before they integrate features.
 
 Steps:
@@ -45,7 +55,10 @@ Done when: buyer and seller flows and reusable UI guidance are approved by the o
 
 **Task TT-03 · Add account flows, user profiles, and server-checked permissions**
 
-**Status:** READY · **Depends on:** TT-01 Supabase project; coordinate with TT-02 labels
+**GitHub:** [Issue #3](https://github.com/Joelorbit/TrustTrade/issues/3) · **Intended owner:** `@ermi-mu`
+
+**Status:** BLOCKED · **Depends on:** TT-01 Supabase project; coordinate with TT-02 labels
+
 **Purpose:** let each participant sign in and ensure private deal data is only shown to authorized users.
 
 Steps:
@@ -62,7 +75,10 @@ Done when: account flows work against the shared schema; server checks and RLS d
 
 **Task TT-04 · Implement transactional deal commands and idempotent simulated journal**
 
-**Status:** READY · **Depends on:** TT-01 schema; use the lifecycle domain module in the starter
+**GitHub:** [Issue #4](https://github.com/Joelorbit/TrustTrade/issues/4) · **Intended owner:** `@FrehiwetZ`
+
+**Status:** BLOCKED · **Depends on:** TT-01 schema; use the lifecycle domain module in the starter
+
 **Purpose:** make the agreement/status record concurrency-safe and auditable.
 
 Steps:
@@ -79,7 +95,10 @@ Done when: all supported transitions are enforced on the server; retries cannot 
 
 **Task TT-05 · Connect the responsive deal creation, invitation, and deal-history screens**
 
-**Status:** READY · **Depends on:** TT-02 approved flows; coordinate APIs/commands with TT-03 and TT-04
+**GitHub:** [Issue #5](https://github.com/Joelorbit/TrustTrade/issues/5) · **Intended owner:** `@lA12-coder`
+
+**Status:** BLOCKED · **Depends on:** TT-02 approved flows; coordinate APIs/commands with TT-03 and TT-04
+
 **Purpose:** turn the design and server commands into the buyer/seller deal journey.
 
 Steps:
@@ -96,7 +115,10 @@ Done when: a signed-in creator can prepare and share a deal; the invited user ca
 
 **Task TT-06 · Add private evidence, receipt confirmation, and dispute handling**
 
-**Status:** READY · **Depends on:** TT-03 auth/authorization and TT-04 server commands; use TT-02 flows
+**GitHub:** [Issue #6](https://github.com/Joelorbit/TrustTrade/issues/6) · **GitHub assignee:** `@Surafel13`
+
+**Status:** BLOCKED · **Depends on:** TT-03 auth/authorization and TT-04 server commands; use TT-02 flows
+
 **Purpose:** record payment/delivery proof and give both parties a controlled issue-resolution path.
 
 Steps:

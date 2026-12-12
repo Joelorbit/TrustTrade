@@ -70,7 +70,7 @@ Keep the lifecycle explicit and reject transitions that do not make sense. The i
 1. **Draft** — creator records proposed terms.
 2. **Awaiting acceptance** — other party reviews the terms and accepts or declines; accepted terms become the agreement record.
 3. **Awaiting payment evidence** — buyer records that payment was made and submits a reference or permitted evidence.
-4. **Payment review** — payment is marked verified or rejected by the authorized reviewer; this is a recorded verification in the simulated MVP, not proof that TrustTrade received funds.
+4. **Payment review** — seller records whether they received payment based on the buyer's reference/evidence; TrustTrade records the seller's statement and does not verify external funds.
 5. **Awaiting delivery** — seller records dispatch or handover and adds evidence.
 6. **Awaiting buyer confirmation** — buyer confirms receipt or opens a dispute.
 7. **Completed** — both required confirmations are recorded and the deal is closed.
@@ -101,8 +101,8 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 - [ ] Confirm the MVP boundary, target users, demo goals, and success criteria as a team.
 - [ ] Confirm collaborator invitations and agree on availability, communication, and issue ownership.
 - [x] Inspect the repository and select a TypeScript Next.js modular monolith with Supabase PostgreSQL for the MVP.
-- [ ] Create GitHub issues for the phases and features below; each issue needs an owner, goal, acceptance criteria, dependencies, and verification notes.
-- [ ] Record decisions and open questions in issues or a short decision log; avoid building unagreed extras.
+- [x] Create six GitHub issues with intended owner, goal, acceptance criteria, dependencies, and verification notes.
+- [x] Record the chosen stack and architecture baseline; track remaining decisions and open work in issues.
 
 ### 2. Discover and design
 
