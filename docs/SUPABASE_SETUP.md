@@ -32,8 +32,8 @@ In Authentication settings:
 
 - Enable the Email provider and email/password sign-in.
 - Set the local Site URL to `http://localhost:3000`.
-- Add `http://localhost:3000/auth/callback` as an allowed redirect URL.
-- For a deployed demo, set its Site URL and add its exact `/auth/callback` URL too.
+- Add `http://localhost:3000/**` as an allowed redirect URL, matching `supabase/config.jsonc`. Email links go to `/auth/callback` with a `?next=` value, and the pattern allows both.
+- For a deployed demo, set its Site URL and add `https://YOUR-DEMO-ADDRESS/**` too.
 
 The signup flow sends a confirmation email when confirmations are enabled. Confirm the address before testing invitation acceptance. Supabase's built-in email service sends only a few messages per hour, so for a class demo with synthetic accounts you may turn **Confirm email** off under **Sign In / Providers → Email**; turn it back on before any real use. Do not use real transaction evidence or sensitive personal information in the demo.
 

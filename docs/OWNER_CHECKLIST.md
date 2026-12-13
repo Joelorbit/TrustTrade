@@ -29,7 +29,7 @@ Do not run the migration files by hand in the SQL Editor. The workflow keeps the
 - [ ] **7. Configure Auth.** In Supabase **Authentication**:
   - **Sign In / Providers → Email**: enabled.
   - **URL Configuration → Site URL**: `http://localhost:3000`.
-  - **URL Configuration → Redirect URLs**: add `http://localhost:3000/auth/callback`.
+  - **URL Configuration → Redirect URLs**: add `http://localhost:3000/**`. The pattern also allows the `?next=` part that sign-up and password-reset links add after `/auth/callback`.
   - Recommended for the class demo: turn **Confirm email** off. The free built-in email service sends only a few emails per hour, so eight people signing up would hit the limit. Turn it back on before any real use.
 - [ ] **8. Run the app on your computer.** Copy `.env.example` to `.env.local` and fill in the **Project URL** and the **publishable key** (`sb_publishable_...`) from the project's **Connect** dialog or **Project Settings → API Keys**. Then run `npm ci` and `npm run dev`.
 - [ ] **9. Smoke-test the foundation.** At `http://localhost:3000`: sign up, sign out, sign in, open **My deals**, create a deal, and copy its private link.
@@ -53,6 +53,7 @@ Do not run the migration files by hand in the SQL Editor. The workflow keeps the
   ```
 
   The script copies each `docs/tasks/TT-0N.md` file into its issue, creates issues for TT-07 and TT-08 if they do not exist, and assigns everyone who has accepted their invitation. Run it again whenever you edit a task file or someone new accepts.
+
 - [ ] **15. Send the team the start message** (paste into your group chat):
 
   > Hi team! Half of TrustTrade is done: accounts, database, CI, create-a-deal, and the dashboard. Each of you now owns one feature. Open https://github.com/Joelorbit/TrustTrade/blob/main/docs/TEAM_TASKS.md, find your name, and follow your task file step by step. First do "First-time setup" in that page. Work on your own branch and open a pull request when you are done; CI must be green and I review every PR. Ask in this chat if you are stuck for more than 30 minutes.
@@ -64,6 +65,6 @@ Do not run the migration files by hand in the SQL Editor. The workflow keeps the
 
 ## Part E: Release the demo (after all tasks merge)
 
-- [ ] **18. Deploy.** A free plan such as Vercel Hobby fits a non-commercial class demo; check the host's current terms first. Import the GitHub repository, add the same three `NEXT_PUBLIC_*` variables with `NEXT_PUBLIC_SITE_URL` set to the deployed address, and deploy. In Supabase **URL Configuration**, set the Site URL to the deployed address and add `https://YOUR-DEMO-ADDRESS/auth/callback`.
+- [ ] **18. Deploy.** A free plan such as Vercel Hobby fits a non-commercial class demo; check the host's current terms first. Import the GitHub repository, add the same three `NEXT_PUBLIC_*` variables with `NEXT_PUBLIC_SITE_URL` set to the deployed address, and deploy. In Supabase **URL Configuration**, set the Site URL to the deployed address and add `https://YOUR-DEMO-ADDRESS/**` to the Redirect URLs.
 - [ ] **19. Run the full smoke test** with two synthetic accounts: create → accept → payment reference → seller statement → delivery evidence → buyer confirmation. Then run one dispute and resolve it as the administrator.
 - [ ] **20. Tag the release.** On GitHub, **Releases → Draft a new release**, tag `v1.0.0-demo`, and list what each member delivered. Close issue #1.
