@@ -27,7 +27,7 @@ Steps:
 1. Create one Supabase free project and apply migrations `202612130001_initial_schema.sql` then `202612130002_transaction_commands.sql` using its SQL editor.
 2. Confirm email/password sign-in settings and project URL/publishable key; each developer stores local values only in ignored `.env.local`.
 3. Confirm the README setup steps work for a new teammate. Never commit keys, screenshots of dashboard secrets, or real buyer/payment data.
-4. [x] Protect `main` with `database`, `quality`, and one CODEOWNERS approval. `.github/CODEOWNERS` automatically requests `@Joelorbit`; stale approvals are dismissed when the diff changes. An owner-only ruleset restricts updates to PRs merged by `@Joelorbit`. Owner-authored PRs use the owner-only PR bypass after CI passes because an author cannot approve their own PR.
+4. [x] Protect `main` with `database`, `quality`, and `owner-review` checks. Teammate PRs automatically request `@Joelorbit` and need approval on the latest commit; the owner's own PR passes without a reviewer. CODEOWNERS protects workflow/policy files, and an owner-only ruleset allows updates to `main` through PRs only.
 5. Keep issues #1–#6 and their dependencies/status current; assign #2, #4, and #5 after the pending collaborator invitations are accepted. #3 is assigned to Ermias.
 6. After MVP acceptance, deploy the demo using a free plan that fits the project's use and terms; document pause/backup limitations.
 
@@ -138,6 +138,6 @@ Done when: only deal participants and authorized administrators can access evide
 1. Each owner opens a focused branch and links their GitHub Issue in the PR.
 2. The PR lists acceptance criteria, how it was checked, screenshots for UI, and DB/security impact.
 3. Reviewdog posts Biome findings on changed lines for same-repository PRs. Fix or explain those findings; they do not replace the repository owner's review.
-4. The repository owner reviews every teammate PR for behavior, permissions, edge cases, and acceptance criteria. CODEOWNERS automatically requests the owner, and GitHub requires that approval before merge. Owner-authored PRs cannot self-approve and use the owner-only PR bypass after CI passes.
+4. The repository owner reviews every teammate PR for behavior, permissions, edge cases, and acceptance criteria. GitHub automatically requests the owner and the `owner-review` check requires approval on the latest commit. Owner-authored PRs need no reviewer.
 5. CI must pass: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`, plus the database integration job.
 6. Resolve comments, merge only after review, and update the task status. If a dependency blocks work, record the blocker and move to an independent task.

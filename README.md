@@ -159,7 +159,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 1. **Plan work in issues.** Each issue states the user problem, expected behavior, acceptance criteria, owner, and how it will be checked. Split work that cannot be reviewed as one small change.
 2. **Use a short-lived branch per issue**, for example `feat/42-share-deal` or `fix/57-payment-retry`. Keep `main` in a working, reviewable state.
 3. **Open a pull request (PR)** that links the issue and explains what changed, how to verify it, and any migration, API, security, or configuration impact. Include screenshots for UI changes.
-4. **Review before merge.** Reviewdog posts automated Biome findings on changed lines; fix or discuss them. CODEOWNERS requests the repository owner to review every PR for behavior, permissions, edge cases, and acceptance criteria. GitHub requires that approval and dismisses it if the diff changes. Since authors cannot approve their own PR, the owner-only PR bypass is used for owner-authored PRs after CI passes. Only the repository owner can merge to `main`.
+4. **Review before merge.** Reviewdog posts automated Biome findings on changed lines; fix or discuss them. Teammate PRs automatically request the repository owner, and a required `owner-review` check verifies approval of the latest commit. Owner-authored PRs need no reviewer and still must pass CI. Only the repository owner can merge to `main`.
 5. **Pass repository checks** before merge. Do not commit credentials, private transaction evidence, or real personal data. Keep changes focused and update docs when behavior or setup changes.
 6. **Inspect after merge.** Confirm CI remains green, close the issue when its criteria are met, and note follow-up work separately.
 
@@ -227,6 +227,6 @@ Starter foundation is pushed; feature development follows the [team task board](
 - **Current phase:** Core MVP implementation is ready for shared-project setup and teammate review.
 - **Next milestone:** Owner creates/configures the shared Supabase project, applies both migrations, and verifies the guided UI smoke flow.
 - **Implemented in the repository:** Email/password auth, verified claims, RLS and transactional RPCs, private invitation create/accept/revoke/reissue/expiry, versioned terms, idempotent payment evidence and seller review, private file evidence, delivery confirmation, disputes/admin queue, simulated ledger, responsive screens, unit/database integration tests, and CI.
-- **GitHub review controls:** `main` requires the `database` and `quality` checks plus a CODEOWNERS approval; an owner-only ruleset restricts merges to the repository owner. Reviewdog posts open-source static-analysis comments on changed PR lines.
+- **GitHub review controls:** `main` requires `database`, `quality`, and `owner-review`; teammate PRs require owner approval while owner-authored PRs do not. An owner-only ruleset restricts merges to the repository owner. Reviewdog posts open-source static-analysis comments on changed PR lines.
 - **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, owner review/usability pass, assignments to #2/#4/#5 after their pending collaborator invitations are accepted, and free-host deployment.
 - **Out of MVP scope:** Real payment custody, provider integration, and claims of regulated escrow.
