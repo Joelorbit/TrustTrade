@@ -18,6 +18,8 @@ Add these values under **GitHub → Settings → Secrets and variables → Actio
 - Repository secret `SUPABASE_ACCESS_TOKEN`: a Supabase personal access token for the project owner. Use a dedicated token for CI and rotate it if it is exposed.
 - Repository secret `SUPABASE_DB_PASSWORD`: the database password chosen when creating the project.
 
+Set these values before merging the migration workflow to `main`; its first run then applies the existing migrations automatically. If the workflow is already on `main`, add the values and run it from **Actions → Supabase migrations → Run workflow**.
+
 The workflow is restricted to `@Joelorbit`, reads these credentials only in its deploy job, uses the pinned Supabase CLI, and applies only committed migration files. It does not seed demo records. Do not put these credentials in `.env.local`, `NEXT_PUBLIC_*`, Git, issue comments, or screenshots.
 
 Use a new, empty Supabase project for the first automated deployment. If the migrations have already been run manually in SQL Editor, stop before running the workflow: the remote migration history must be reconciled with the files before `db push` can safely continue. After a successful run, confirm `public.deals`, `public.deal_events`, `public.simulated_ledger_entries`, and `public.evidence_items` exist and that the `deal-evidence` bucket is private. No service-role key is needed by this application.

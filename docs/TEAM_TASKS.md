@@ -24,7 +24,7 @@ GitHub assigned #1 to the repository owner, #3 to Ermias, and #6 to Surafel. Iss
 
 Steps:
 
-1. Create one new Supabase free project and configure the `SUPABASE_PROJECT_REF` repository variable and `SUPABASE_ACCESS_TOKEN` / `SUPABASE_DB_PASSWORD` Actions secrets as described in the [setup runbook](SUPABASE_SETUP.md). The owner-only workflow applies migrations in order after merge; do not run them manually in SQL Editor.
+1. Create one new Supabase free project and configure the `SUPABASE_PROJECT_REF` repository variable and `SUPABASE_ACCESS_TOKEN` / `SUPABASE_DB_PASSWORD` Actions secrets before merging the workflow, as described in the [setup runbook](SUPABASE_SETUP.md). The owner-only workflow then applies migrations in order; do not run them manually in SQL Editor.
 2. Confirm email/password sign-in settings and project URL/publishable key; each developer stores local values only in ignored `.env.local`.
 3. Confirm the README setup steps work for a new teammate. Never commit keys, screenshots of dashboard secrets, or real buyer/payment data.
 4. [x] Protect `main` with `database`, `quality`, and `owner-review` checks. Teammate PRs automatically request `@Joelorbit` and need approval on the latest commit; the owner's own PR passes without a reviewer. CODEOWNERS protects workflow/policy files, and an owner-only ruleset allows updates to `main` through PRs only.
