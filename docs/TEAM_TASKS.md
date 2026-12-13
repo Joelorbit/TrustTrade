@@ -27,7 +27,7 @@ Steps:
 1. Create one Supabase free project and apply migrations `202612130001_initial_schema.sql` then `202612130002_transaction_commands.sql` using its SQL editor.
 2. Confirm email/password sign-in settings and project URL/publishable key; each developer stores local values only in ignored `.env.local`.
 3. Confirm the README setup steps work for a new teammate. Never commit keys, screenshots of dashboard secrets, or real buyer/payment data.
-4. [x] Protect `main` with the `database` and `quality` checks and one teammate approval. CI applies both migrations to disposable PostgreSQL and checks lifecycle/RLS behavior.
+4. [x] Protect `main` with `database`, `quality`, and the owner-review check. Teammate PRs require `@Joelorbit` to approve the latest commit; owner-authored PRs skip self-approval but still require CI. Only the repository owner can update `main`, through a PR.
 5. Keep issues #1–#6 and their dependencies/status current; assign #2, #4, and #5 after the pending collaborator invitations are accepted. #3 is assigned to Ermias.
 6. After MVP acceptance, deploy the demo using a free plan that fits the project's use and terms; document pause/backup limitations.
 
@@ -137,7 +137,7 @@ Done when: only deal participants and authorized administrators can access evide
 
 1. Each owner opens a focused branch and links their GitHub Issue in the PR.
 2. The PR lists acceptance criteria, how it was checked, screenshots for UI, and DB/security impact.
-3. Reviewdog posts Biome findings on changed lines for same-repository PRs. Fix or explain those findings; they do not replace a teammate's review.
-4. A teammate other than the author reviews behavior, permissions, edge cases, and acceptance criteria. Ask the owner to review cross-feature boundaries, not every line.
+3. Reviewdog posts Biome findings on changed lines for same-repository PRs. Fix or explain those findings; they do not replace the repository owner's review.
+4. The repository owner reviews every teammate PR for behavior, permissions, edge cases, and acceptance criteria. The owner-review check requires approval on the latest commit; owner-authored PRs skip self-approval.
 5. CI must pass: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`, plus the database integration job.
 6. Resolve comments, merge only after review, and update the task status. If a dependency blocks work, record the blocker and move to an independent task.

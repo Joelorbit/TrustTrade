@@ -10,15 +10,15 @@ The MVP does **not** receive, hold, transfer, or verify money. A seller's paymen
 
 ## Design goals and decisions
 
-| Decision                                             | Why it fits this MVP                                                                                                     | Tradeoff and revisit point                                                                                                          |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Next.js modular monolith                             | One TypeScript codebase is easy for a small team to run, review, and deploy.                                             | UI, server actions, and domain code ship together. Split services only when separate scaling or ownership becomes a real need.      |
-| Supabase PostgreSQL, Auth, and private Storage       | One managed free project provides the database and account/file primitives without operating servers.                    | The demo project can pause when inactive and has limited backup/recovery options. Use synthetic data and export anything important. |
-| Server actions plus PostgreSQL RPC commands          | Forms stay simple while each sensitive state change can be authorized and committed in one database transaction.         | Business rules appear in both TypeScript and SQL. Keep the SQL functions as the final authority and test both boundaries.           |
-| RLS plus server-side role checks                     | A missed UI check cannot grant access to another deal.                                                                   | Policies and security-definer functions require careful review whenever tables or actions change.                                   |
-| Simulated ledger, no payment integration             | The team can demonstrate a complete agreement and dispute lifecycle without handling money.                              | The ledger is not proof of payment and does not settle funds. Keep that wording visible in every payment flow.                      |
-| Private link plus required sign-in                   | Buyers and sellers can share an invitation from Telegram, Facebook, or direct contact while deal details remain private. | Users need an account, and leaked links must be revocable and short-lived. Store only a hash of each invitation token.              |
-| Reviewdog annotations from existing lint diagnostics | PR findings appear in GitHub on changed lines without a hosted AI provider or extra API key.                             | This is automated static feedback, not semantic review or an approval. The required teammate review remains a separate branch rule. |
+| Decision                                       | Why it fits this MVP                                                                                                                           | Tradeoff and revisit point                                                                                                                                      |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js modular monolith                       | One TypeScript codebase is easy for a small team to run, review, and deploy.                                                                   | UI, server actions, and domain code ship together. Split services only when separate scaling or ownership becomes a real need.                                  |
+| Supabase PostgreSQL, Auth, and private Storage | One managed free project provides the database and account/file primitives without operating servers.                                          | The demo project can pause when inactive and has limited backup/recovery options. Use synthetic data and export anything important.                             |
+| Server actions plus PostgreSQL RPC commands    | Forms stay simple while each sensitive state change can be authorized and committed in one database transaction.                               | Business rules appear in both TypeScript and SQL. Keep the SQL functions as the final authority and test both boundaries.                                       |
+| RLS plus server-side role checks               | A missed UI check cannot grant access to another deal.                                                                                         | Policies and security-definer functions require careful review whenever tables or actions change.                                                               |
+| Simulated ledger, no payment integration       | The team can demonstrate a complete agreement and dispute lifecycle without handling money.                                                    | The ledger is not proof of payment and does not settle funds. Keep that wording visible in every payment flow.                                                  |
+| Private link plus required sign-in             | Buyers and sellers can share an invitation from Telegram, Facebook, or direct contact while deal details remain private.                       | Users need an account, and leaked links must be revocable and short-lived. Store only a hash of each invitation token.                                          |
+| Reviewdog annotations and an owner-review gate | Static lint findings appear on changed lines, while a lightweight GitHub Actions check enforces the repository owner's review of teammate PRs. | No hosted AI provider or extra API key is needed. Reviewdog is not semantic review. Owner-authored PRs cannot self-approve and use the same required CI checks. |
 
 ## System context
 
@@ -184,14 +184,14 @@ See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and 
 - Use one issue branch and one focused PR. The PR describes behavior, migration/security impact, verification, and screenshots for UI changes.
 - GitHub Actions runs the disposable PostgreSQL migration/authorization job and the Node quality job (Biome, typecheck, unit tests, and production build).
 - Reviewdog consumes Biome's open-source diagnostics and posts inline comments for findings on changed lines in same-repository PRs. It uses the workflow token only for that comment step; fork PRs still run CI but skip comment posting. No model key or paid review service is configured.
-- The `main` branch requires the `database` and `quality` checks and one approval from someone other than the PR author. Reviewdog comments are feedback, not approval; the owner merges after checks and human review.
+- The `main` branch requires `database`, `quality`, and `owner-review` checks. The owner-review check requires `@Joelorbit` to approve the latest commit on teammate PRs; it skips self-approval for owner-authored PRs. A GitHub ruleset restricts updates to the repository owner and allows updates through pull requests only. The owner reviews and merges teammate PRs; Reviewdog comments remain static feedback, not approval.
 
 ### Release checklist
 
 1. Create the shared Supabase demo project and apply both migrations.
 2. Verify email confirmation, sign-in, invite callback, and each developer's local setup.
 3. Walk the buyer/seller path and a separate dispute/admin-resolution path with synthetic data.
-4. Confirm branch protection checks are green and a teammate reviewed the PR before merge.
+4. Confirm branch protection checks are green and the repository owner reviewed a teammate PR before merge.
 5. Choose a demo host only after checking its current free-plan terms; set production callback/site URLs and keep keys in the host's secret settings.
 6. Record migration date, demo owner, backup/export plan, and known pause/availability limits. Keep real payments and provider integrations out of this release.
 
