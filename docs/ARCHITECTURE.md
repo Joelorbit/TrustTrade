@@ -34,7 +34,7 @@ flowchart LR
     CI --> Review[Reviewdog: changed-line lint comments]
 ```
 
-The browser receives only the Supabase publishable key. App secrets and service-role keys are not part of this design. Database migrations are applied by an authorized project owner from the Supabase SQL Editor; runtime requests use the signed-in user's session and database policies.
+The browser receives only the Supabase publishable key. App secrets and service-role keys are not part of this design. Database migrations are applied from committed files by the owner-only GitHub Actions workflow; runtime requests use the signed-in user's session and database policies.
 
 ## Application boundaries
 
@@ -174,7 +174,7 @@ RLS policies protect table reads and Storage objects. Direct writes to deal, par
 
 1. Install Node.js 20.9+ and run `npm ci`.
 2. Copy `.env.example` to ignored `.env.local` and set the project URL, publishable key, and site URL. Each developer stores their own values locally.
-3. An authorized owner applies both migrations in order, enables email/password Auth, and adds the exact callback URL.
+3. The owner-only migration workflow applies both committed migrations; an authorized owner enables email/password Auth and adds the exact callback URL.
 4. Run `npm run dev`; use synthetic accounts and a second user to exercise an invitation.
 
 See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and administrator setup. The shared hosted Supabase project is not configured by a repository change alone.
@@ -188,7 +188,7 @@ See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and 
 
 ### Release checklist
 
-1. Create the shared Supabase demo project and apply both migrations.
+1. Create the shared Supabase demo project, add the repository deploy credentials, and let the owner-only workflow apply both migrations.
 2. Verify email confirmation, sign-in, invite callback, and each developer's local setup.
 3. Walk the buyer/seller path and a separate dispute/admin-resolution path with synthetic data.
 4. Confirm branch protection checks are green and the repository owner reviewed a teammate PR before merge.
@@ -197,6 +197,6 @@ See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and 
 
 ## Current state and next review points
 
-The app, migrations, CI integration tests, and setup/release plan are on the repository branches. The owner still needs to run the migrations in the shared Supabase SQL Editor and verify the configured app. Teammate UI review, invitation acceptance/issue assignment, and demo hosting are tracked in [the team task board](TEAM_TASKS.md).
+The app, migrations, CI integration tests, and setup/release plan are on the repository branches. The owner still needs to create the hosted project, configure its GitHub deploy credentials and Auth redirects, and verify the configured app. Teammate UI review, invitation acceptance/issue assignment, and demo hosting are tracked in [the team task board](TEAM_TASKS.md).
 
 Before any real payment integration, add a separately reviewed provider integration, security threat model, operational runbook, monitoring/alerting, data retention/backup policy, and review of applicable Ethiopian requirements. Those needs are intentionally outside the demo MVP.

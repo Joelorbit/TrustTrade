@@ -18,13 +18,13 @@ GitHub assigned #1 to the repository owner, #3 to Ermias, and #6 to Surafel. Iss
 
 **Status:** IN PROGRESS · **Depends on:** foundation on `main`
 
-**Repo preparation delivered:** both ordered migrations, `.env.example`, and this [Supabase setup runbook](SUPABASE_SETUP.md) are in the repository. The hosted project, credentials, redirects, teammate access, and deployment remain owner actions.
+**Repo preparation delivered:** both ordered migrations, `.env.example`, a validated Supabase CLI config, and an owner-only automatic migration workflow are in the repository. Creating the hosted project, storing its deployment credentials in GitHub, configuring Auth redirects, and granting teammate access still require owner account access.
 
 **Purpose:** make the shared project usable by all developers without leaking credentials.
 
 Steps:
 
-1. Create one Supabase free project and apply migrations `202612130001_initial_schema.sql` then `202612130002_transaction_commands.sql` using its SQL editor.
+1. Create one new Supabase free project and configure the `SUPABASE_PROJECT_REF` repository variable and `SUPABASE_ACCESS_TOKEN` / `SUPABASE_DB_PASSWORD` Actions secrets as described in the [setup runbook](SUPABASE_SETUP.md). The owner-only workflow applies migrations in order after merge; do not run them manually in SQL Editor.
 2. Confirm email/password sign-in settings and project URL/publishable key; each developer stores local values only in ignored `.env.local`.
 3. Confirm the README setup steps work for a new teammate. Never commit keys, screenshots of dashboard secrets, or real buyer/payment data.
 4. [x] Protect `main` with `database`, `quality`, and `owner-review` checks. Teammate PRs automatically request `@Joelorbit` and need approval on the latest commit; the owner's own PR passes without a reviewer. CODEOWNERS protects workflow/policy files, and an owner-only ruleset allows updates to `main` through PRs only.
@@ -59,7 +59,7 @@ Done when: buyer and seller flows and reusable UI guidance are approved by the o
 
 **GitHub:** [Issue #3](https://github.com/Joelorbit/TrustTrade/issues/3) · **Intended owner:** `@ermi-mu`
 
-**GitHub:** assigned to `@ermi-mu` · **Status:** BACKLOG · `status: ready` · **Live test dependency:** TT-01 owner applies both migrations to the shared Supabase project.
+**GitHub:** assigned to `@ermi-mu` · **Status:** BACKLOG · `status: ready` · **Live test dependency:** TT-01 owner configures the shared project and deploy credentials; migrations then apply through GitHub Actions.
 
 **Purpose:** let each participant sign in and ensure private deal data is only shown to authorized users.
 
@@ -79,7 +79,7 @@ Done when: account flows work against the shared schema; server checks and RLS d
 
 **GitHub:** [Issue #4](https://github.com/Joelorbit/TrustTrade/issues/4) · **Intended owner:** `@FrehiwetZ`
 
-**GitHub status:** BACKLOG · `status: ready` · **Live test dependency:** TT-01 owner applies both migrations to the shared Supabase project.
+**GitHub status:** BACKLOG · `status: ready` · **Live test dependency:** TT-01 owner configures the shared project and deploy credentials; migrations then apply through GitHub Actions.
 
 **Purpose:** make the agreement/status record concurrency-safe and auditable.
 
@@ -119,7 +119,7 @@ Done when: a signed-in creator can prepare and share a deal; the invited user ca
 
 **GitHub:** [Issue #6](https://github.com/Joelorbit/TrustTrade/issues/6) · **GitHub assignee:** `@Surafel13`
 
-**GitHub status:** TODO · `status: ready` · **Live test dependency:** TT-01 owner applies both migrations to the shared Supabase project.
+**GitHub status:** TODO · `status: ready` · **Live test dependency:** TT-01 owner configures the shared project and deploy credentials; migrations then apply through GitHub Actions.
 
 **Purpose:** record payment/delivery proof and give both parties a controlled issue-resolution path.
 
