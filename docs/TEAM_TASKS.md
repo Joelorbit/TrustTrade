@@ -8,7 +8,7 @@ All six issues belong to the [TrustTrade MVP milestone](https://github.com/Joelo
 
 The repository now includes the complete core MVP implementation and database integration checks. The GitHub issues remain open for the named teammates to review their area, run it against the shared Supabase project, add missing tests/fixes, and submit focused PRs. Do not close an issue or count a feature as team-approved until its owner has checked the acceptance criteria and CI is green.
 
-GitHub assigned #1 to the repository owner and #6 to Surafel. Assignments for BeteLhem, Ermias, Frehiwet, and Lidet are named in their issues but GitHub did not accept the assignments while those collaborator invitations are pending. Once each person accepts the repository invitation, assign them to the matching issue (#2–#5). The app screens and backend code are ready for review; the shared hosted project is still required for a full UI smoke run.
+GitHub assigned #1 to the repository owner, #3 to Ermias, and #6 to Surafel. Issues #2, #4, and #5 are marked `status: ready`; their intended owners BeteLhem, Frehiwet, and Lidet still have pending repository invitations, so GitHub cannot assign them yet. Assign each issue after its invitation is accepted. The app screens and backend code are ready for review; the shared hosted project is still required for a full UI smoke run.
 
 ## Owner — project coordination and environment
 
@@ -27,8 +27,8 @@ Steps:
 1. Create one Supabase free project and apply migrations `202612130001_initial_schema.sql` then `202612130002_transaction_commands.sql` using its SQL editor.
 2. Confirm email/password sign-in settings and project URL/publishable key; each developer stores local values only in ignored `.env.local`.
 3. Confirm the README setup steps work for a new teammate. Never commit keys, screenshots of dashboard secrets, or real buyer/payment data.
-4. Protect `main` where GitHub settings allow; require CI and one teammate review for feature PRs. The CI workflow now also applies both migrations to a disposable PostgreSQL database and checks lifecycle/RLS behavior.
-5. Keep issues #1–#6 and their dependencies/status current; assign issues #2–#5 after the pending collaborator invitations are accepted.
+4. [x] Protect `main` with the `database` and `quality` checks and one teammate approval. CI applies both migrations to disposable PostgreSQL and checks lifecycle/RLS behavior.
+5. Keep issues #1–#6 and their dependencies/status current; assign #2, #4, and #5 after the pending collaborator invitations are accepted. #3 is assigned to Ermias.
 6. After MVP acceptance, deploy the demo using a free plan that fits the project's use and terms; document pause/backup limitations.
 
 Done when: every teammate can run the app; DB migration is applied to the shared demo project; secrets remain out of Git; each feature issue is assigned to its intended owner; release/demo steps are documented.
@@ -59,7 +59,7 @@ Done when: buyer and seller flows and reusable UI guidance are approved by the o
 
 **GitHub:** [Issue #3](https://github.com/Joelorbit/TrustTrade/issues/3) · **Intended owner:** `@ermi-mu`
 
-**GitHub status:** BACKLOG · `status: blocked` · **Depends on:** TT-01 hosted Supabase project; coordinate with TT-02 labels
+**GitHub:** assigned to `@ermi-mu` · **Status:** BACKLOG · `status: ready` · **Live test dependency:** TT-01 owner applies both migrations to the shared Supabase project.
 
 **Purpose:** let each participant sign in and ensure private deal data is only shown to authorized users.
 
@@ -79,7 +79,7 @@ Done when: account flows work against the shared schema; server checks and RLS d
 
 **GitHub:** [Issue #4](https://github.com/Joelorbit/TrustTrade/issues/4) · **Intended owner:** `@FrehiwetZ`
 
-**GitHub status:** BACKLOG · `status: blocked` · **Depends on:** TT-01 hosted DB; use the lifecycle domain module
+**GitHub status:** BACKLOG · `status: ready` · **Live test dependency:** TT-01 owner applies both migrations to the shared Supabase project.
 
 **Purpose:** make the agreement/status record concurrency-safe and auditable.
 
@@ -99,7 +99,7 @@ Done when: all supported transitions are enforced on the server; retries cannot 
 
 **GitHub:** [Issue #5](https://github.com/Joelorbit/TrustTrade/issues/5) · **Intended owner:** `@lA12-coder`
 
-**GitHub status:** BACKLOG · `status: blocked` · **Depends on:** TT-02 review; TT-03 and TT-04 command contracts
+**GitHub status:** BACKLOG · `status: ready` · **Intended owner:** assignment is pending repository invitation acceptance. Review the implemented screens alongside TT-02 design feedback.
 
 **Purpose:** turn the design and server commands into the buyer/seller deal journey.
 
@@ -119,7 +119,7 @@ Done when: a signed-in creator can prepare and share a deal; the invited user ca
 
 **GitHub:** [Issue #6](https://github.com/Joelorbit/TrustTrade/issues/6) · **GitHub assignee:** `@Surafel13`
 
-**GitHub status:** TODO · `status: blocked` · **Depends on:** TT-01 hosted storage; TT-02 review; TT-03/TT-04 review
+**GitHub status:** TODO · `status: ready` · **Live test dependency:** TT-01 owner applies both migrations to the shared Supabase project.
 
 **Purpose:** record payment/delivery proof and give both parties a controlled issue-resolution path.
 

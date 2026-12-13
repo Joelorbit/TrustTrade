@@ -72,7 +72,7 @@ Replace the example with the intended user's Auth ID. Have that user sign out an
 
 - Confirm each collaborator's GitHub and Supabase invitations are accepted.
 - Check each person can run the app with their own `.env.local`.
-- Protect `main` where the repository plan allows; require passing CI and a review by someone other than the PR author.
+- [x] Protect `main`; the repository requires passing `database` and `quality` checks and one approval from a teammate other than the PR author.
 - Run the buyer/seller smoke flow with synthetic accounts: create → accept → payment reference → seller statement → delivery evidence → buyer confirmation; then run a separate dispute and administrator-resolution flow.
 - Record the migration date, project owner, and demo limitations in the release notes. Do not commit project credentials.
 - Choose a demo host only after confirming the host's current free-plan terms. Deployment and the live Supabase project are not configured by a code-only change.

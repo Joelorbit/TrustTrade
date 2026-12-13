@@ -226,5 +226,5 @@ Starter foundation is pushed; feature development follows the [team task board](
 - **Current phase:** Core MVP implementation is ready for shared-project setup and teammate review.
 - **Next milestone:** Owner creates/configures the shared Supabase project, applies both migrations, and verifies the guided UI smoke flow.
 - **Implemented in the repository:** Email/password auth, verified claims, RLS and transactional RPCs, private invitation create/accept/revoke/reissue/expiry, versioned terms, idempotent payment evidence and seller review, private file evidence, delivery confirmation, disputes/admin queue, simulated ledger, responsive screens, unit/database integration tests, and CI.
-- **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, first human teammate review/usability pass, GitHub issue assignments after collaborator invites are accepted, and free-host deployment.
+- **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, first human teammate review/usability pass, assignments to #2/#4/#5 after their pending collaborator invitations are accepted, and free-host deployment.
 - **Out of MVP scope:** Real payment custody, provider integration, and claims of regulated escrow.
