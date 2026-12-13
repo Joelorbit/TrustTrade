@@ -70,7 +70,7 @@ jobs:
           REVIEWDOG_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
           set +e
-          npm run lint -- --reporter=rdjson > "$RUNNER_TEMP/biome-review.json"
+          ./node_modules/.bin/biome check . --reporter=rdjson > "$RUNNER_TEMP/biome-review.json"
           lint_status=$?
           set -e
           reviewdog -f=rdjson -name=Biome -reporter=github-pr-review -filter-mode=added < "$RUNNER_TEMP/biome-review.json"
