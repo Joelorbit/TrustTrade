@@ -2,6 +2,8 @@
 
 This guide is for the repository owner and teammates connecting the TrustTrade MVP to one shared demo database. The repo contains the migrations and app configuration; creating the hosted project and granting people access must be done by someone with permission in the Supabase organization.
 
+The repository owner's step-by-step version of this guide, in the order to do it, is the [owner checklist](OWNER_CHECKLIST.md).
+
 ## 1. Create the shared project
 
 Create one Supabase project on the Free plan for development and synthetic demo data. Invite the repository owner and developers to the Supabase organization/project with the least access they need; Developer access is enough for normal project work. Keep one or two trusted owners/admins responsible for project settings and recovery.
@@ -33,7 +35,7 @@ In Authentication settings:
 - Add `http://localhost:3000/auth/callback` as an allowed redirect URL.
 - For a deployed demo, set its Site URL and add its exact `/auth/callback` URL too.
 
-The signup flow sends a confirmation email when confirmations are enabled. Confirm the address before testing invitation acceptance. Do not use real transaction evidence or sensitive personal information in the demo.
+The signup flow sends a confirmation email when confirmations are enabled. Confirm the address before testing invitation acceptance. Supabase's built-in email service sends only a few messages per hour, so for a class demo with synthetic accounts you may turn **Confirm email** off under **Sign In / Providers → Email**; turn it back on before any real use. Do not use real transaction evidence or sensitive personal information in the demo.
 
 ## 4. Configure each developer's local app
 
@@ -77,7 +79,7 @@ Replace the example with the intended user's Auth ID. Have that user sign out an
 
 - Confirm each collaborator's GitHub and Supabase invitations are accepted.
 - Check each person can run the app with their own `.env.local`.
-- [x] Protect `main`; the repository requires passing `database` and `quality` checks and one approval from a teammate other than the PR author.
+- [x] Protect `main`; the repository requires passing `database`, `quality`, and `owner-review` checks. Teammate PRs need the repository owner's approval on the latest commit; owner-authored PRs need no reviewer.
 - Run the buyer/seller smoke flow with synthetic accounts: create → accept → payment reference → seller statement → delivery evidence → buyer confirmation; then run a separate dispute and administrator-resolution flow.
 - Confirm the first `Supabase migrations` workflow run succeeded and record the migration date, project owner, and demo limitations in the release notes. Do not commit project credentials.
 - Choose a demo host only after confirming the host's current free-plan terms. Deployment and the live Supabase project are not configured by a code-only change.

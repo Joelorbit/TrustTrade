@@ -225,7 +225,7 @@ Consider provider integration, a fuller marketplace, notifications, richer dispu
 Starter foundation is pushed; feature development follows the [team task board](docs/TEAM_TASKS.md).
 
 - **Current phase:** Core MVP implementation is ready for shared-project setup and teammate review.
-- **Next milestone:** Owner creates/configures the shared Supabase project and GitHub deploy credentials; the migration workflow applies the schema, then the team verifies the guided UI smoke flow.
+- **Next milestone:** Owner creates/configures the shared Supabase project and GitHub deploy credentials; the migration workflow applies the schema, then the team verifies the guided UI smoke flow. The owner's ordered manual steps are in the [owner checklist](docs/OWNER_CHECKLIST.md).
 - **Implemented in the repository:** Email/password auth, verified claims, RLS and transactional RPCs, private invitation create/accept/revoke/reissue/expiry, versioned terms, idempotent payment evidence and seller review, private file evidence, delivery confirmation, disputes/admin queue, simulated ledger, responsive screens, unit/database integration tests, and CI.
 - **GitHub review controls:** `main` requires `database`, `quality`, and `owner-review`; teammate PRs require owner approval while owner-authored PRs do not. An owner-only ruleset restricts merges to the repository owner. Reviewdog posts open-source static-analysis comments on changed PR lines.
 - **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, owner review/usability pass, assignments to #2/#4/#5 after their pending collaborator invitations are accepted, and free-host deployment.

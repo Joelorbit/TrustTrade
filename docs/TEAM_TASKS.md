@@ -22,6 +22,8 @@ GitHub assigned #1 to the repository owner, #3 to Ermias, and #6 to Surafel. Iss
 
 **Purpose:** make the shared project usable by all developers without leaking credentials.
 
+The remaining account-only steps, in order, are in the [owner checklist](OWNER_CHECKLIST.md).
+
 Steps:
 
 1. Create one new Supabase free project and configure the `SUPABASE_PROJECT_REF` repository variable and `SUPABASE_ACCESS_TOKEN` / `SUPABASE_DB_PASSWORD` Actions secrets before merging the workflow, as described in the [setup runbook](SUPABASE_SETUP.md). The owner-only workflow then applies migrations in order; do not run them manually in SQL Editor.
