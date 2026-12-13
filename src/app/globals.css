@@ -1690,3 +1690,40 @@ a {
 		font-size: 27px;
 	}
 }
+
+/* Placeholder for a feature that a team task is building (see docs/tasks). */
+.planned-feature {
+	display: grid;
+	gap: 6px;
+	padding: 14px 16px;
+	border: 1px dashed var(--gold);
+	border-radius: 12px;
+	background: #fdf8ef;
+	color: var(--ink);
+	font-size: 14px;
+}
+
+.planned-feature-tag {
+	color: #8a5a17;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.planned-feature-note {
+	margin: 0;
+	color: #55625a;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.planned-feature-stack {
+	display: grid;
+	gap: 12px;
+}
+
+.terms-grid + .planned-feature,
+.auth-intro + .planned-feature {
+	margin-top: 18px;
+}
