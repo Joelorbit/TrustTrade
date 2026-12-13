@@ -231,14 +231,14 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 
 ## Risks and decisions to track
 
-| Topic                            | Plan                                                                                                                                               |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Real-money expectations          | Label simulation clearly in product copy, demos, and documentation; keep actual payment movement out of the MVP.                                   |
-| Disagreement about terms         | Preserve accepted versions and require both parties to accept a change.                                                                            |
-| Link leakage                     | Use opaque, revocable, expiring links and require sign-in or an appropriate verification step before revealing deal details.                       |
-| Duplicate or conflicting updates | Use server-side transition checks, database transactions/constraints, and idempotent operations.                                                   |
-| Scope growth                     | Put marketplace expansion, chat, identity verification, and live payment integrations in a later roadmap; prioritize the complete core flow first. |
-| Stack and deployment             | TypeScript/Next.js/Supabase selected for the MVP; choose a free app host after auth and database flows work.                                       |
+| Topic                            | Plan                                                                                                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Real-money expectations          | Label simulation clearly in product copy, demos, and documentation; keep actual payment movement out of the MVP.                                                            |
+| Disagreement about terms         | Preserve accepted versions and require both parties to accept a change.                                                                                                     |
+| Link leakage                     | Use opaque, revocable, expiring links and require sign-in or an appropriate verification step before revealing deal details.                                                |
+| Duplicate or conflicting updates | Use server-side transition checks, database transactions/constraints, and idempotent operations.                                                                            |
+| Scope growth                     | Put marketplace expansion, chat, identity verification, and live payment integrations in a later roadmap; prioritize the complete core flow first.                          |
+| Stack and deployment             | TypeScript/Next.js/Supabase selected for the MVP; Vercel is connected and builds every push. Production environment values are added at release (owner checklist, step 18). |
 
 ## After the MVP
 
