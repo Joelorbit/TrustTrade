@@ -12,7 +12,7 @@ This README is the shared project plan. The implementation uses TypeScript, Next
 
 - Next.js App Router, React, and TypeScript.
 - Supabase PostgreSQL, Auth, and private Storage.
-- Tailwind CSS, Biome, Vitest, and GitHub Actions CI.
+- Tailwind CSS, Biome, Reviewdog, Vitest, and GitHub Actions CI.
 - The marketing page and domain tests run without cloud credentials. Sign-in, deals, storage, and the dispute queue need the shared Supabase project configured locally.
 
 Requirements: Node.js 20.9 or newer and npm.
@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The GitHub Actions workflow checks lint, TypeScript, domain tests, a production build, and the database migrations/authorization commands against PostgreSQL:
+Open `http://localhost:3000`. GitHub Actions checks lint, TypeScript, domain tests, a production build, and database migrations/authorization against PostgreSQL. On same-repository PRs, Reviewdog posts Biome findings on changed lines; fork PRs still run CI but skip posting comments.
 
 ```bash
 npm run lint
@@ -159,7 +159,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 1. **Plan work in issues.** Each issue states the user problem, expected behavior, acceptance criteria, owner, and how it will be checked. Split work that cannot be reviewed as one small change.
 2. **Use a short-lived branch per issue**, for example `feat/42-share-deal` or `fix/57-payment-retry`. Keep `main` in a working, reviewable state.
 3. **Open a pull request (PR)** that links the issue and explains what changed, how to verify it, and any migration, API, security, or configuration impact. Include screenshots for UI changes.
-4. **Review before merge.** At least one teammate other than the author reviews the PR. Check behavior against acceptance criteria, tests, permissions, edge cases, and clarity. Resolve or discuss comments before merging; avoid self-approval.
+4. **Review before merge.** Reviewdog posts automated Biome findings on changed lines; fix or discuss them. At least one teammate other than the author still reviews behavior, permissions, edge cases, and acceptance criteria. Automated comments do not approve the PR.
 5. **Pass repository checks** before merge. Do not commit credentials, private transaction evidence, or real personal data. Keep changes focused and update docs when behavior or setup changes.
 6. **Inspect after merge.** Confirm CI remains green, close the issue when its criteria are met, and note follow-up work separately.
 
@@ -168,6 +168,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 - [ ] Linked issue and acceptance criteria are satisfied.
 - [ ] Tests cover the change and relevant failure/permission cases.
 - [ ] Formatting, lint, build, and tests pass (use the actual project commands once selected).
+- [ ] Reviewdog findings on changed lines are addressed or explained.
 - [ ] UI changes include screenshots and have been checked on a narrow screen and with keyboard navigation.
 - [ ] Data/API/migration changes and security or privacy implications are described.
 - [ ] Documentation, environment examples, and demo data are updated where needed.
@@ -182,7 +183,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 - **Database integration:** `supabase/tests/transaction_commands.sql` checks buyer/seller/admin permissions, private evidence policies, invitation expiry, term revisions, idempotent retries, and dispute resolution. CI applies both migrations to disposable PostgreSQL before running it.
 - **Concurrency:** database commands lock deal rows and use unique idempotency/event keys. The current integration suite checks sequential retries and duplicate-effect prevention; a multi-session race check remains part of TT-04 review before release.
 - **End-to-end or manual smoke:** create deal → accept terms → submit/review simulated payment evidence → record delivery → confirm or dispute → inspect history.
-- **CI:** run the repository's chosen formatting, lint, type/build, and test checks on every PR. Add dependency/security checks if practical for the selected stack.
+- **CI/review:** GitHub Actions runs lint, typecheck, unit tests, production build, and database integration checks. Reviewdog reports Biome findings on changed lines in same-repository PRs; these comments are guidance, not human approval.
 
 ### Acceptance criteria for the MVP
 
@@ -226,5 +227,6 @@ Starter foundation is pushed; feature development follows the [team task board](
 - **Current phase:** Core MVP implementation is ready for shared-project setup and teammate review.
 - **Next milestone:** Owner creates/configures the shared Supabase project, applies both migrations, and verifies the guided UI smoke flow.
 - **Implemented in the repository:** Email/password auth, verified claims, RLS and transactional RPCs, private invitation create/accept/revoke/reissue/expiry, versioned terms, idempotent payment evidence and seller review, private file evidence, delivery confirmation, disputes/admin queue, simulated ledger, responsive screens, unit/database integration tests, and CI.
+- **GitHub review controls:** `main` requires the database and quality checks plus one teammate approval; Reviewdog posts open-source static-analysis comments on changed PR lines.
 - **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, first human teammate review/usability pass, assignments to #2/#4/#5 after their pending collaborator invitations are accepted, and free-host deployment.
 - **Out of MVP scope:** Real payment custody, provider integration, and claims of regulated escrow.

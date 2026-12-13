@@ -137,6 +137,7 @@ Done when: only deal participants and authorized administrators can access evide
 
 1. Each owner opens a focused branch and links their GitHub Issue in the PR.
 2. The PR lists acceptance criteria, how it was checked, screenshots for UI, and DB/security impact.
-3. A teammate other than the author reviews it. Ask the owner to review cross-feature boundaries, not every line.
-4. CI must pass: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
-5. Resolve comments, merge only after review, and update the task status. If a dependency blocks work, record the blocker and move to an independent task.
+3. Reviewdog posts Biome findings on changed lines for same-repository PRs. Fix or explain those findings; they do not replace a teammate's review.
+4. A teammate other than the author reviews behavior, permissions, edge cases, and acceptance criteria. Ask the owner to review cross-feature boundaries, not every line.
+5. CI must pass: `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`, plus the database integration job.
+6. Resolve comments, merge only after review, and update the task status. If a dependency blocks work, record the blocker and move to an independent task.

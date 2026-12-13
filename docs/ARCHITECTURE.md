@@ -1,53 +1,202 @@
-# TrustTrade architecture baseline
+# TrustTrade architecture and delivery design
 
-This is the starter architecture selected for the first release. Keep the first delivery as one Next.js application and one Supabase PostgreSQL project. Keep domain code in feature modules so the app stays easy to navigate without introducing separate services.
+This document describes the current MVP design, its security boundaries, and the decisions that keep the project small enough for the team to operate. The implementation is a TypeScript modular monolith: one Next.js application, one Supabase PostgreSQL project, and no separate service layer.
 
-## Stack
+## Product boundary
 
-- **Web app:** Next.js App Router, React, and TypeScript.
-- **Database, authentication, and evidence storage:** Supabase Free project (PostgreSQL, Supabase Auth, and a private Storage bucket).
-- **UI:** Tailwind CSS with the TrustTrade palette and responsive layouts. BeteLhem owns the product design review and usability feedback.
-- **Testing and CI:** Vitest for domain rules; a PostgreSQL CI job applies migrations and checks database behavior/RLS; Biome for lint/format; GitHub Actions for typecheck and production build.
-- **Hosting:** local development plus a shared Supabase project. Select a free web host after the team agrees on a demo target and verifies its current limits.
+TrustTrade records what two people agreed to, what evidence they submitted, what each party reported, and how a dispute was resolved. A deal may begin in the app or in an external conversation; the app's private invitation link records the agreement in one place.
 
-Supabase currently lists a 500 MB database, 1 GB file storage, 50,000 monthly active users, and unlimited team members on Free. Projects pause after one week of inactivity and do not include automatic backups, so treat this as a class/demo environment, use synthetic data, and export important demo data. Recheck limits before relying on it. See [current Supabase pricing](https://supabase.com/pricing).
+The MVP does **not** receive, hold, transfer, or verify money. A seller's payment response is a statement about the buyer's reference, and the ledger is a simulation-only audit journal. Do not describe this product as a regulated escrow service or imply that a bank or wallet balance was checked. Payment-provider integration is a separate future project that needs legal, security, and operational review.
 
-## Request and data flow
+## Design goals and decisions
 
-```text
-Browser
-  -> Next.js route/page or server action
-  -> authenticate session and authorize participant role
-  -> feature command (deal, evidence, simulated ledger, or dispute)
-  -> PostgreSQL transaction
-       validate current state
-       write the domain record
-       append deal event + simulated ledger entry when applicable
-  -> response and updated timeline
+| Decision                                             | Why it fits this MVP                                                                                                     | Tradeoff and revisit point                                                                                                          |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js modular monolith                             | One TypeScript codebase is easy for a small team to run, review, and deploy.                                             | UI, server actions, and domain code ship together. Split services only when separate scaling or ownership becomes a real need.      |
+| Supabase PostgreSQL, Auth, and private Storage       | One managed free project provides the database and account/file primitives without operating servers.                    | The demo project can pause when inactive and has limited backup/recovery options. Use synthetic data and export anything important. |
+| Server actions plus PostgreSQL RPC commands          | Forms stay simple while each sensitive state change can be authorized and committed in one database transaction.         | Business rules appear in both TypeScript and SQL. Keep the SQL functions as the final authority and test both boundaries.           |
+| RLS plus server-side role checks                     | A missed UI check cannot grant access to another deal.                                                                   | Policies and security-definer functions require careful review whenever tables or actions change.                                   |
+| Simulated ledger, no payment integration             | The team can demonstrate a complete agreement and dispute lifecycle without handling money.                              | The ledger is not proof of payment and does not settle funds. Keep that wording visible in every payment flow.                      |
+| Private link plus required sign-in                   | Buyers and sellers can share an invitation from Telegram, Facebook, or direct contact while deal details remain private. | Users need an account, and leaked links must be revocable and short-lived. Store only a hash of each invitation token.              |
+| Reviewdog annotations from existing lint diagnostics | PR findings appear in GitHub on changed lines without a hosted AI provider or extra API key.                             | This is automated static feedback, not semantic review or an approval. The required teammate review remains a separate branch rule. |
+
+## System context
+
+```mermaid
+flowchart LR
+    Person[Buyer, seller, or admin] --> Browser[Browser]
+    Browser --> Next[Next.js pages and server actions]
+    Next --> Auth[Supabase Auth: verified user claims]
+    Next --> DB[Supabase PostgreSQL: RLS and RPC commands]
+    Next --> Files[Private Supabase Storage: deal evidence]
+    DB --> Audit[Deal events and simulated ledger]
+    Git[GitHub pull request] --> CI[GitHub Actions: build, tests, database checks]
+    CI --> Review[Reviewdog: changed-line lint comments]
 ```
 
-The browser uses only the Supabase publishable key. Never put a Supabase service-role/secret key in browser code or `NEXT_PUBLIC_*` variables. Database Row Level Security (RLS) remains enabled. Client writes are closed in the starter migration; add narrowly scoped, tested policies or database functions as real commands are implemented.
+The browser receives only the Supabase publishable key. App secrets and service-role keys are not part of this design. Database migrations are applied by an authorized project owner from the Supabase SQL Editor; runtime requests use the signed-in user's session and database policies.
 
-## Deal lifecycle
+## Application boundaries
 
-`draft -> awaiting_acceptance -> awaiting_payment_evidence -> payment_review -> awaiting_delivery -> awaiting_buyer_confirmation -> completed`
+| Area                         | Responsibility                                                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                   | Route composition, page metadata, layouts, loading/error/not-found states, and the auth callback. Pages call feature queries and render feature UI. |
+| `src/features/auth/`         | Sign-up and sign-in forms and their user-visible feedback.                                                                                          |
+| `src/features/deals/domain/` | Pure lifecycle rules, invitation token helpers, status labels, and display formatting. No browser input is trusted as an authorization decision.    |
+| `src/features/deals/data/`   | Typed reads for the current user's deals, one deal's detail/history, and the admin dispute queue.                                                   |
+| `src/features/deals/server/` | Server actions: parse form input, require verified claims, invoke an authorized RPC, then revalidate or redirect.                                   |
+| `src/features/deals/ui/`     | Reusable forms, idempotency fields, invite/link controls, evidence forms, and action feedback.                                                      |
+| `src/lib/auth/`              | Verified Supabase claims, participant-independent admin checks, and safe local redirect validation.                                                 |
+| `src/lib/supabase/`          | Browser/server Supabase clients, cookie refresh middleware, and generated TypeScript database types.                                                |
+| `supabase/migrations/`       | Ordered database schema, policies, storage setup, and transaction commands.                                                                         |
+| `supabase/tests/`            | Disposable PostgreSQL bootstrap plus lifecycle, authorization, privacy, and retry integration checks.                                               |
 
-Parties can open a dispute from active states. A trusted administrator records a resolution and can resume the exact state that was paused, cancel, or complete the demo record. Invite expiry is recorded when a creator loads their dashboard or an invite is reviewed. The pure rules live in `src/features/deals/domain/deal-lifecycle.ts`; server code must load the actor's real role and participant relationship before calling them. A browser-supplied role or creator flag is never authorization.
+### Route map
 
-For the MVP, the buyer submits a payment reference and the seller confirms whether they received payment. The audit record describes that party action; TrustTrade does not claim to verify that funds reached an account. The journal is append-only at the application boundary and marked simulation-only. No real funds, bank credentials, or provider integration are in scope.
+| Route                                    | Access and purpose                                                                                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                      | Public explanation of the demo and its no-real-money boundary.                                                                                 |
+| `/sign-in`, `/sign-up`, `/auth/callback` | Email/password account flow and verified-session callback.                                                                                     |
+| `/dashboard`                             | Signed-in user's participating deals and invitation expiry cleanup.                                                                            |
+| `/deals/new`                             | Signed-in user prepares and previews terms before creating a deal.                                                                             |
+| `/invites/[token]`                       | Opaque invitation entry. Anonymous users see only a sign-in prompt; a signed-in invitee can review terms and accept or decline.                |
+| `/deals/[id]`                            | Participant deal detail, current terms/history, status timeline, evidence, and allowed actions. Admins may inspect deals for dispute handling. |
+| `/admin/disputes`                        | Admin-only open-dispute queue and resolution controls.                                                                                         |
 
-## Data boundaries
+## Request and authorization flow
 
-- `profiles` are auth users' minimal display profiles.
-- `deals` store current status and display fields; `deal_participants` ties buyer/seller identities to a deal.
-- `deal_terms_versions` preserve proposed and accepted agreement snapshots.
-- `deal_events` record actor, action, timestamp, and idempotency key.
-- `simulated_ledger_entries` link to a deal event and have a database check that requires `simulation_only = true`.
-- `evidence_items` store metadata only; uploaded bytes belong in a private storage bucket, not a public URL.
-- `disputes` keep reason, outcome, resolver, resolution time, and resolution history.
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Next.js page/form
+    participant Action as Server action
+    participant Auth as Supabase Auth
+    participant RPC as PostgreSQL RPC
+    participant DB as RLS-protected tables
+    User->>UI: Submit a deal action
+    UI->>Action: Form data + idempotency key
+    Action->>Auth: Verify the session claims
+    Auth-->>Action: User ID and trusted app metadata
+    Action->>RPC: Call one typed command with actor session
+    RPC->>DB: Check participant/role and lock the deal row
+    RPC->>DB: Write state, audit event, and optional ledger row
+    DB-->>RPC: Commit or reject the whole transaction
+    RPC-->>Action: New state or safe error
+    Action-->>UI: Revalidate/redirect with user-facing feedback
+```
 
-For an action with multiple writes, use one short PostgreSQL transaction: lock or compare-and-swap the deal row, verify the current state, enforce role checks, write the state/event/ledger entry, and rely on a unique idempotency key to make retries safe. Do not let separate UI requests independently update status and journal rows.
+Each private request follows these rules:
 
-## Current code boundary
+1. A server action validates field shape and size, then requires a verified Supabase session. Admin actions require `app_metadata.role = admin`; ordinary profile metadata cannot grant that role.
+2. The server action calls a narrow RPC. It never accepts a browser-supplied participant role, creator flag, or admin flag as proof of permission.
+3. The RPC derives the actor from `auth.uid()`, loads the trusted participant row, checks the requested action against the current state, and writes related rows atomically.
+4. RLS is still enabled for table reads and storage access. The UI hides unavailable actions for clarity, but database authorization is the security boundary.
+5. User-visible errors stay generic. Do not log credentials, raw invitation tokens, file contents, or private deal terms.
 
-The repository now contains email/password auth, verified server claims, RLS-protected queries, private invitation links, versioned terms, deal lifecycle commands, private evidence storage, dispute administration, and the simulation ledger. The shared hosted Supabase project and production/demo host still need owner configuration; see [the setup runbook](SUPABASE_SETUP.md). Do not use real money or evidence in the current MVP.
+## Data model and invariants
+
+The first migration creates the base schema; the second adds the transaction commands, pending state, private storage bucket, and administrative access. Apply `202612130001_initial_schema.sql` before `202612130002_transaction_commands.sql`.
+
+| Table                      | Purpose and invariant                                                                                                                                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`                 | Minimal display profile tied to one Supabase Auth user. Admin authority is not stored in editable profile fields.                                                                                                          |
+| `deals`                    | Current display terms, parties' workflow status, invitation hash/expiry, current agreement version, and pending payment/terms/dispute state. Amounts are integer minor units plus an ISO-style three-letter currency code. |
+| `deal_participants`        | One buyer and one seller per deal; creator flag and accepted terms version are database-controlled.                                                                                                                        |
+| `deal_terms_versions`      | Proposed/accepted snapshots that app commands treat as append-only. A revision pauses an eligible deal until the other participant accepts or rejects it.                                                                  |
+| `deal_events`              | Actor, event type, timestamp, structured details, and a unique per-deal command key for the audit timeline and retry handling.                                                                                             |
+| `simulated_ledger_entries` | Simulation-only journal row linked to one event. No row represents money held or transferred by TrustTrade.                                                                                                                |
+| `evidence_items`           | Evidence metadata and private object path. Uploaded bytes are kept in Storage, never a public URL.                                                                                                                         |
+| `disputes`                 | Reason, open/resolved state, administrator outcome, rationale, resolver, and timestamps.                                                                                                                                   |
+| `idempotency_requests`     | Actor/operation/request key and resulting deal ID for stable deal-creation retries.                                                                                                                                        |
+
+### Deal lifecycle
+
+Creating a deal publishes its first proposed version and starts at `awaiting_acceptance`; `draft` is retained for the domain model and cancellation rules. The table lists the normal path and principal actor for each transition.
+
+| Current state                 | Authorized action                             | Result                                              |
+| ----------------------------- | --------------------------------------------- | --------------------------------------------------- |
+| `draft`                       | Creator cancels or publishes                  | `cancelled` or `awaiting_acceptance`                |
+| `awaiting_acceptance`         | Invitee accepts or declines                   | `awaiting_payment_evidence` or `cancelled`          |
+| `awaiting_acceptance`         | Invitation expires or creator revokes it      | `expired` or `cancelled`                            |
+| `awaiting_payment_evidence`   | Buyer submits a payment reference/evidence    | `payment_review`                                    |
+| `payment_review`              | Seller says received or rejects the reference | `awaiting_delivery` or `awaiting_payment_evidence`  |
+| `awaiting_delivery`           | Seller records dispatch/handover              | `awaiting_buyer_confirmation`                       |
+| `awaiting_buyer_confirmation` | Buyer confirms receipt                        | `completed`                                         |
+| Eligible active state         | Either participant opens a dispute            | `disputed`                                          |
+| `disputed`                    | Admin completes, cancels, or resumes          | `completed`, `cancelled`, or the exact paused state |
+
+Only a signed-in user holding a valid invitation token can accept/decline; the token is a bearer secret and should be shared only with the intended other party. Tokens are random, stored as hashes, excluded from referrers, and expire after seven days by default; creators can revoke or replace a pending invitation. Expiry is enforced by the command/query path and recorded when cleanup runs; there is no scheduled worker in the MVP.
+
+Terms can be revised only before payment evidence is submitted. The proposal creates a new immutable version, pauses the deal, records the proposer's acceptance, and waits for the other party. Acceptance updates the current display terms and both parties' accepted version. Rejection preserves history and restores the prior status and accepted version.
+
+## Transaction, retry, and evidence design
+
+### Atomic state changes
+
+Database commands such as `create_deal`, `respond_to_deal_invite`, `submit_payment_evidence`, `review_payment_evidence`, `mark_delivery_sent`, `confirm_deal_delivery`, `open_deal_dispute`, and `resolve_deal_dispute` are PostgreSQL functions with a restricted `search_path` and explicit execute grants. A command that changes deal state locks the deal row with `FOR UPDATE`, validates the actor and current state, writes the state/event/ledger together, and commits once. A rejected command rolls back all of its writes.
+
+The buyer's currently submitted payment evidence ID is stored on the deal. The seller can review only that exact item. Rejecting evidence clears the pending pointer so a later reference cannot be confused with stale evidence. Confirming the seller's receipt statement appends one simulation-only ledger entry; buyer delivery confirmation and admin completion may append their own distinct simulation event/entry. None of these functions call a bank or payment provider.
+
+### Idempotency and concurrency
+
+- A mutating form carries a stable request key across retries. Keys are scoped by actor and operation; deal events also have a unique per-deal key.
+- Repeating the same successful request returns its recorded result rather than applying the transition or ledger entry twice.
+- Competing updates serialize on the deal-row lock. A second, conflicting command sees the new state and is rejected; an identical retry sees the existing event/result.
+- CI integration tests exercise representative lifecycle operations, authorization, RLS, and sequential idempotent retries. The transaction design uses row locks and unique keys; a true multi-session concurrency regression is still a release-hardening task for TT-04.
+
+### Private evidence
+
+The `deal-evidence` bucket is private, allows JPEG/PNG/WebP/PDF up to 5 MB, and uses paths shaped as `<deal-id>/<uploader-id>/<request-key>.<extension>`. An upload is permitted only for a participant writing under their own deal folder; reads are restricted to deal participants and authorized admins. The server checks extension/MIME/signature before upload, then creates evidence metadata and an audit event through the RPC. The app uses short-lived signed links when a file must be viewed.
+
+## Trust and access matrix
+
+| Actor                                                | Read deal details/history                                | Create/update deal state                                     | Read evidence files                   | Resolve dispute                       |
+| ---------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------- | ------------------------------------- |
+| Anonymous visitor                                    | No. May reach the invitation sign-in prompt only.        | No                                                           | No                                    | No                                    |
+| Buyer/seller who participates in a deal              | Only their own participating deals                       | Only the role-specific commands allowed at the current state | Only their deal evidence              | No                                    |
+| Trusted administrator                                | Dispute queue and deal context needed to review disputes | Admin dispute-resolution command only                        | Evidence attached to the dispute/deal | Yes, with recorded outcome and reason |
+| Browser using publishable key without a user session | No private rows under RLS                                | No direct table writes                                       | No                                    | No                                    |
+
+RLS policies protect table reads and Storage objects. Direct writes to deal, participant, terms, event, ledger, evidence-metadata, and dispute tables stay closed; the only narrow client writes are profile display-name updates and private evidence uploads. State changes go through security-definer RPCs that check `auth.uid()` and trusted database relationships. The application never needs a service-role key. Grant the admin claim only to a trusted project owner through `auth.users.raw_app_meta_data`, then have the admin sign out and back in to refresh claims.
+
+## Failure handling and privacy
+
+- Invalid fields receive inline form feedback before an RPC call. Database constraints and command validation independently reject invalid or out-of-order requests.
+- A duplicate submission keeps its idempotency key and safely returns the previous result. A new intentional action receives a new key.
+- A missing, expired, revoked, or already-used invitation shows a generic unavailable state without revealing deal terms.
+- A failed file upload does not create a public link; the user can retry using the same operation key. Evidence access continues to depend on RLS and the private bucket policy.
+- Private routes render on demand and are not shared through a public static cache. Invitation pages set `no-referrer` metadata so the token is not sent as a referrer to other sites.
+- Demo accounts and files must be synthetic. Do not collect national IDs, bank credentials, or real buyer/payment evidence.
+
+## Development, CI, and release flow
+
+### Local setup
+
+1. Install Node.js 20.9+ and run `npm ci`.
+2. Copy `.env.example` to ignored `.env.local` and set the project URL, publishable key, and site URL. Each developer stores their own values locally.
+3. An authorized owner applies both migrations in order, enables email/password Auth, and adds the exact callback URL.
+4. Run `npm run dev`; use synthetic accounts and a second user to exercise an invitation.
+
+See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and administrator setup. The shared hosted Supabase project is not configured by a repository change alone.
+
+### Pull requests and automated review
+
+- Use one issue branch and one focused PR. The PR describes behavior, migration/security impact, verification, and screenshots for UI changes.
+- GitHub Actions runs the disposable PostgreSQL migration/authorization job and the Node quality job (Biome, typecheck, unit tests, and production build).
+- Reviewdog consumes Biome's open-source diagnostics and posts inline comments for findings on changed lines in same-repository PRs. It uses the workflow token only for that comment step; fork PRs still run CI but skip comment posting. No model key or paid review service is configured.
+- The `main` branch requires the `database` and `quality` checks and one approval from someone other than the PR author. Reviewdog comments are feedback, not approval; the owner merges after checks and human review.
+
+### Release checklist
+
+1. Create the shared Supabase demo project and apply both migrations.
+2. Verify email confirmation, sign-in, invite callback, and each developer's local setup.
+3. Walk the buyer/seller path and a separate dispute/admin-resolution path with synthetic data.
+4. Confirm branch protection checks are green and a teammate reviewed the PR before merge.
+5. Choose a demo host only after checking its current free-plan terms; set production callback/site URLs and keep keys in the host's secret settings.
+6. Record migration date, demo owner, backup/export plan, and known pause/availability limits. Keep real payments and provider integrations out of this release.
+
+## Current state and next review points
+
+The app, migrations, CI integration tests, and setup/release plan are on the repository branches. The owner still needs to run the migrations in the shared Supabase SQL Editor and verify the configured app. Teammate UI review, invitation acceptance/issue assignment, and demo hosting are tracked in [the team task board](TEAM_TASKS.md).
+
+Before any real payment integration, add a separately reviewed provider integration, security threat model, operational runbook, monitoring/alerting, data retention/backup policy, and review of applicable Ethiopian requirements. Those needs are intentionally outside the demo MVP.
