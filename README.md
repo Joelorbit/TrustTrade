@@ -183,7 +183,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 1. **Plan work in issues.** Each issue states the user problem, expected behavior, acceptance criteria, owner, and how it will be checked. Split work that cannot be reviewed as one small change.
 2. **Use a short-lived branch per issue**, for example `feat/42-share-deal` or `fix/57-payment-retry`. Keep `main` in a working, reviewable state.
 3. **Open a pull request (PR)** that links the issue and explains what changed, how to verify it, and any migration, API, security, or configuration impact. Include screenshots for UI changes.
-4. **Review before merge.** Reviewdog posts automated Biome findings on changed lines. The required `ai-review` check reviews every push with Claude: it requests changes with line comments when it finds a blocking problem and approves the PR otherwise. Enable auto-merge and the PR merges as soon as CI and the review pass.
+4. **Review before merge.** Reviewdog posts automated Biome findings on changed lines. The required `ai-review` check reviews every push with Google Gemini: it requests changes with line comments when it finds a blocking problem and approves the PR otherwise. Enable auto-merge and the PR merges as soon as CI and the review pass.
 5. **Pass repository checks** before merge. Do not commit credentials, private transaction evidence, or real personal data. Keep changes focused and update docs when behavior or setup changes.
 6. **Inspect after merge.** Confirm CI remains green, close the issue when its criteria are met, and note follow-up work separately.
 

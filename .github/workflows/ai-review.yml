@@ -21,5 +21,5 @@ jobs:
     steps:
       - uses: Joelorbit/code-review@v1
         with:
-          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          api-key: ${{ secrets.GEMINI_API_KEY }}
           guidelines: docs/ARCHITECTURE.md,docs/TEAM_TASKS.md,docs/SUPABASE_SETUP.md
