@@ -25,7 +25,12 @@ export default async function SignInPage({
 						Check your email for a confirmation link.
 					</p>
 				)}
-				{params.error && (
+				{params.error === "invitation" && (
+					<p className="notice notice-error">
+						That deal link is not valid. Ask the other person to send a new one.
+					</p>
+				)}
+				{params.error && params.error !== "invitation" && (
 					<p className="notice notice-error">
 						That confirmation link is invalid or expired. Try signing in again.
 					</p>

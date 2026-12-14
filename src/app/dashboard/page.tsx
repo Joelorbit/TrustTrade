@@ -31,6 +31,16 @@ export default async function DashboardPage({
 		<div className="app-shell">
 			<AppHeader email={email} isAdmin={isAdminClaims(claims)} />
 			<main className="app-main">
+				{params.error === "admin" && (
+					<p className="notice notice-error">
+						Only administrators can open the dispute review.
+					</p>
+				)}
+				{params.error === "deal" && (
+					<p className="notice notice-error">
+						That action couldn't be completed. Open the deal and try again.
+					</p>
+				)}
 				{params.notice === "password-changed" && (
 					<p className="notice notice-success">Your password was changed.</p>
 				)}

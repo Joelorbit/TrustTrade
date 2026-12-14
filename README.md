@@ -21,16 +21,21 @@ Buyers and sellers record agreed terms, payment evidence, delivery confirmation,
 | [TT-07](docs/tasks/TT-07.md) | `@robarikita`       | Terms history, deadline countdown                             | ⏳ To do |
 | [TT-08](docs/tasks/TT-08.md) | `@Itspomy`          | Dispute history on the deal page                              | ⏳ To do |
 
-Two spots on the deal page show a dashed **🚧 In progress · TT-0N** box until TT-07 and TT-08 land.
+Two spots on the deal page show a dashed **🚧 In progress** box until TT-07 and TT-08 are merged.
 
 ## Team members: start here
 
-Read **[the team task board](docs/TEAM_TASKS.md)**. It has the 15-minute setup and how to hand in your task. In short:
+**Open the [team guide](docs/TEAM_TASKS.md).** It explains everything from the beginning: setup, your 2 steps, the AI review, and handing in.
 
-1. Switch to your branch (it already exists, with a draft pull request).
-2. Do the 2 steps in your task file in `docs/tasks/`, and push.
-3. The AI reviewer comments on every push. Fix what it flags.
-4. Click **Ready for review**. The lead reads it and merges.
+```mermaid
+flowchart LR
+    A[Open your issue] --> B[Do the 2 steps on your branch]
+    B --> C[Push]
+    C --> D{AI review}
+    D -- fix needed --> B
+    D -- approved --> E[Click Ready for review]
+    E --> F[The lead merges]
+```
 
 ## Run it locally
 
