@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppFooter, AppHeader } from "@/features/app/app-header";
 import { getDealDetails } from "@/features/deals/data/queries";
+import { deadlineLabel } from "@/features/deals/domain/deadline";
 import {
-	eventLabel,
 	formatDate,
 	formatEtb,
 	ledgerLabel,
@@ -20,10 +20,14 @@ import {
 	reviewPaymentAction,
 	revokeInvitationAction,
 } from "@/features/deals/server/actions";
+import { DealTimeline } from "@/features/deals/ui/deal-timeline";
+import { DisputeHistory } from "@/features/deals/ui/dispute-history";
 import { EvidenceForm } from "@/features/deals/ui/evidence-form";
 import { IdempotencyField } from "@/features/deals/ui/idempotency-field";
 import { InvitationLinkForm } from "@/features/deals/ui/invitation-link-form";
-import { PlannedFeature } from "@/features/deals/ui/planned-feature";
+import { InviteExpiry } from "@/features/deals/ui/invite-expiry";
+import { TermsHistory } from "@/features/deals/ui/terms-history";
+import { PendingTerms, Term } from "@/features/deals/ui/terms-view";
 import { isAdminClaims, requireUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -131,7 +135,12 @@ export default async function DealDetailPage({
 								/>
 								<Term
 									label="Target date"
-									value={formatDate(details.deal.deadline_at)}
+									value={[
+										formatDate(details.deal.deadline_at),
+										deadlineLabel(details.deal.deadline_at),
+									]
+										.filter(Boolean)
+										.join(" · ")}
 								/>
 							</div>
 							{details.deal.terms_change_pending_version && pendingTerms && (
@@ -172,11 +181,11 @@ export default async function DealDetailPage({
 									)}
 								</div>
 							)}
-							{details.terms.length > 1 && (
-								<PlannedFeature task="TT-07" title="Previous terms versions">
-									List older versions of the terms here.
-								</PlannedFeature>
-							)}
+							<TermsHistory
+								terms={details.terms}
+								currentVersion={details.deal.terms_version}
+								pendingVersion={details.deal.terms_change_pending_version}
+							/>
 						</section>
 
 						<section className="content-panel activity-panel">
@@ -186,31 +195,7 @@ export default async function DealDetailPage({
 									<p>Actions are recorded as they happen.</p>
 								</div>
 							</div>
-							{details.events.length === 0 ? (
-								<p className="muted-copy">No activity has been recorded yet.</p>
-							) : (
-								<ol className="activity-list">
-									{details.events.map((event) => (
-										<li key={event.id}>
-											<span className="activity-dot" />
-											<div>
-												<strong>{eventLabel(event.event_type)}</strong>
-												<small>
-													{event.actor_id === userId
-														? "You"
-														: "Participant or administrator"}{" "}
-													·{" "}
-													{new Intl.DateTimeFormat("en-ET", {
-														dateStyle: "medium",
-														timeStyle: "short",
-														timeZone: "Africa/Addis_Ababa",
-													}).format(new Date(event.created_at))}
-												</small>
-											</div>
-										</li>
-									))}
-								</ol>
-							)}
+							<DealTimeline events={details.events} currentUserId={userId} />
 						</section>
 
 						<section className="content-panel evidence-panel">
@@ -297,12 +282,7 @@ export default async function DealDetailPage({
 										</p>
 									</div>
 								</div>
-								<PlannedFeature
-									task="TT-08"
-									title="Show each dispute and its outcome"
-								>
-									{details.disputes.length} dispute record(s) to show here.
-								</PlannedFeature>
+								<DisputeHistory disputes={details.disputes} />
 							</section>
 						)}
 					</div>
@@ -315,6 +295,19 @@ export default async function DealDetailPage({
 									<p>Only the right participant can take each action.</p>
 								</div>
 							</div>
+							{waitingText(
+								details.deal.status,
+								participant?.role,
+								isCreator,
+							) && (
+								<p className="muted-copy">
+									{waitingText(
+										details.deal.status,
+										participant?.role,
+										isCreator,
+									)}
+								</p>
+							)}
 							{details.deal.status === "awaiting_acceptance" && isCreator && (
 								<div className="action-block">
 									<p>
@@ -322,6 +315,7 @@ export default async function DealDetailPage({
 										lost the link, create a fresh one; that disables the
 										previous link.
 									</p>
+									<InviteExpiry expiresAt={details.deal.invite_expires_at} />
 									<InvitationLinkForm
 										dealId={id}
 										idempotencyKey={randomUUID()}
@@ -481,9 +475,6 @@ export default async function DealDetailPage({
 										</form>
 									</details>
 								)}
-							{!isCreator && details.deal.status === "awaiting_acceptance" && (
-								<p className="muted-copy">This invitation is being reviewed.</p>
-							)}
 							{details.deal.status === "awaiting_payment_evidence" &&
 								participant && (
 									<details className="secondary-action">
@@ -578,56 +569,6 @@ export default async function DealDetailPage({
 	);
 }
 
-function Term({ label, value }: { label: string; value: string }) {
-	return (
-		<div className="term-cell">
-			<span>{label}</span>
-			<strong>{value}</strong>
-		</div>
-	);
-}
-
-function PendingTerms({ terms }: { terms: unknown }) {
-	const title = jsonString(terms, "title") ?? "—";
-	const amountMinor = jsonNumber(terms, "amount_minor");
-	const currency = jsonString(terms, "currency") ?? "ETB";
-	return (
-		<div className="terms-grid proposed-terms-grid">
-			<Term label="Item or service" value={title} />
-			<Term
-				label="Agreed amount"
-				value={amountMinor === null ? "—" : formatEtb(amountMinor, currency)}
-			/>
-			<Term
-				label="Description"
-				value={jsonString(terms, "description") || "No additional description"}
-			/>
-			<Term
-				label="Delivery or handover"
-				value={jsonString(terms, "delivery_terms") ?? "—"}
-			/>
-			<Term
-				label="Target date"
-				value={formatDate(jsonString(terms, "deadline_at"))}
-			/>
-		</div>
-	);
-}
-
-function jsonString(value: unknown, key: string): string | null {
-	if (typeof value !== "object" || value === null || !(key in value))
-		return null;
-	const item = (value as Record<string, unknown>)[key];
-	return typeof item === "string" ? item : null;
-}
-
-function jsonNumber(value: unknown, key: string): number | null {
-	if (typeof value !== "object" || value === null || !(key in value))
-		return null;
-	const item = (value as Record<string, unknown>)[key];
-	return typeof item === "number" ? item : null;
-}
-
 function AdminResolutionForm({ dealId }: { dealId: string }) {
 	return (
 		<form action={resolveDisputeAction} className="form-stack top-gap">
@@ -650,6 +591,33 @@ function AdminResolutionForm({ dealId }: { dealId: string }) {
 			</button>
 		</form>
 	);
+}
+
+/** What to tell a participant when the next step belongs to someone else. */
+function waitingText(
+	status: string,
+	role: string | undefined,
+	isCreator: boolean,
+): string | null {
+	if (status === "completed")
+		return "This deal is complete. Nothing else needs to be done.";
+	if (status === "cancelled") return "This deal was cancelled.";
+	if (status === "expired")
+		return "The invitation expired before it was accepted.";
+	if (!role) return null;
+	if (status === "awaiting_acceptance" && !isCreator)
+		return "This invitation is being reviewed.";
+	if (status === "awaiting_payment_evidence" && role === "seller")
+		return "Waiting for the buyer to submit a payment reference.";
+	if (status === "payment_review" && role === "buyer")
+		return "Waiting for the seller to review your payment reference.";
+	if (status === "awaiting_delivery" && role === "buyer")
+		return "Waiting for the seller to deliver and mark the delivery sent.";
+	if (status === "awaiting_buyer_confirmation" && role === "seller")
+		return "Waiting for the buyer to confirm they received it.";
+	if (status === "disputed")
+		return "An administrator is reviewing the dispute. You can add a note or evidence below.";
+	return null;
 }
 
 function noticeText(notice: string): string {
