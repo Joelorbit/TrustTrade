@@ -183,8 +183,8 @@ See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and 
 
 - Use one issue branch and one focused PR. The PR describes behavior, migration/security impact, verification, and screenshots for UI changes.
 - GitHub Actions runs disposable PostgreSQL migration/authorization tests and a Node quality job (Biome, high-severity npm audit, typecheck, unit tests, and production build). Biome's report goes to a separate Reviewdog job so annotation failures cannot fail quality and the comment token is never available to dependency or build scripts.
-- Reviewdog consumes Biome's open-source diagnostics and posts inline comments for findings on changed lines in same-repository PRs. It uses the workflow token only for that comment step; fork PRs still run CI but skip comment posting. No model key or paid review service is configured.
-- The `main` branch accepts changes only through pull requests that pass the `database`, `quality`, and `ai-review` checks. `ai-review` runs on every push: it fails on any blocking finding and approves otherwise, reading the rules in this document and the team board from `main` so a PR cannot rewrite them. Members enable auto-merge, so a PR merges as soon as all three checks pass. `.github/CODEOWNERS` asks `@Joelorbit` to look at workflow and policy changes. Force-pushes and deleting `main` are blocked.
+- Reviewdog consumes Biome's open-source diagnostics and posts inline comments for findings on changed lines in same-repository PRs. It uses the workflow token only for that comment step; fork PRs still run CI but skip comment posting.
+- The `main` branch accepts changes only through pull requests that pass the `database`, `quality`, and `ai-review` checks. `ai-review` runs on every push: it fails on any blocking finding and approves otherwise, reading the rules in `.github/code-review.md` and this document from `main` so a PR cannot rewrite them. A comment starting with `/ask` gets an answer from the reviewer. Only the lead merges, after reading the AI review; a repository ruleset enforces this. `.github/CODEOWNERS` asks `@Joelorbit` to look at workflow and policy changes. Force-pushes and deleting `main` are blocked.
 
 ### Release checklist
 
@@ -192,11 +192,11 @@ See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and 
 2. Verify email confirmation, sign-in, invite callback, and each developer's local setup.
 3. Walk the buyer/seller path and a separate dispute/admin-resolution path with synthetic data.
 4. Confirm the `database`, `quality`, and `ai-review` checks are green before merge.
-5. Choose a demo host only after checking its current free-plan terms; set production callback/site URLs and keep keys in the host's secret settings.
+5. Set the demo's production callback and site URLs in Supabase Auth, and keep keys in Vercel's environment settings.
 6. Record migration date, demo owner, backup/export plan, and known pause/availability limits. Keep real payments and provider integrations out of this release.
 
 ## Current state and next review points
 
-This document describes the target MVP design. The database layer is complete: every table, policy, storage rule, and command above is in the migrations and covered by the integration tests. The application layer is about half built: auth, the dashboard, and deal creation are done, and the remaining screens and their server actions are assigned as TT-02 to TT-08 on [the team task board](TEAM_TASKS.md). Until each task lands, its screen area shows a `PlannedFeature` placeholder. The owner still needs to create the hosted project, configure its GitHub deploy credentials and Auth redirects, and verify the configured app ([owner checklist](OWNER_CHECKLIST.md)).
+This document describes the target MVP design. The database layer is complete: every table, policy, storage rule, and command above is in the migrations and covered by the integration tests. The application layer is about half built: auth, the dashboard, and deal creation are done, and the remaining screens and their server actions are assigned as TT-02 to TT-08 on [the team task board](TEAM_TASKS.md). Until each task lands, its screen area shows a `PlannedFeature` placeholder. The shared Supabase project, its deploy credentials, Auth settings, and the Vercel demo are configured.
 
 Before any real payment integration, add a separately reviewed provider integration, security threat model, operational runbook, monitoring/alerting, data retention/backup policy, and review of applicable Ethiopian requirements. Those needs are intentionally outside the demo MVP.

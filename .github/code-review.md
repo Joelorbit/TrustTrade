@@ -13,6 +13,7 @@ The AI reviewer reads this file from `main` on every pull request. Each rule say
 - **Secrets.** No keys, passwords, tokens, or `.env` values in code, tests, docs, or logs. Only the Supabase URL and publishable key may reach the browser; the service-role key never does.
 - **Broken behaviour.** Code that would not compile, an obviously failing test, an unhandled `error` from a Supabase call, or a removed feature that other pages still link to.
 - **Real personal data.** Demo data and test fixtures must be synthetic. No national IDs, bank details, or real payment evidence.
+- **Simulated money.** Every screen about payment or the ledger says the payment is simulated and that no money moves through TrustTrade. Removing that wording is a blocker.
 
 ## Suggestions (do not block)
 
@@ -20,7 +21,9 @@ The AI reviewer reads this file from `main` on every pull request. Each rule say
 - Reuse the helpers in `src/lib/` and the shared validation code instead of writing new ones.
 - New behaviour comes with a unit test or an integration test, as described in the task file under `docs/tasks/`.
 - User-facing errors are short and do not expose database messages.
-- Keep each pull request to one task (`TT-0N`) and reference its issue.
+- Keep each pull request to one task (`TT-0N`) and reference its issue. Changes to another task's files, the migrations, or `.github/` need a reason in the description.
+- Replace the task's `PlannedFeature` (🚧) box when the feature is built.
+- Screens work at phone width and with the keyboard, and show clear loading, empty, and error states.
 
 ## Nits
 
