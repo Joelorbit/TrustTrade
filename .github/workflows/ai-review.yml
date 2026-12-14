@@ -46,7 +46,8 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           # Migrations deploy only on a push by the lead, so the lead merges those by hand.
-          if gh pr diff "$PR" -R "$REPO" --name-only | grep -q '^supabase/migrations/'; then
+          files="$(gh pr diff "$PR" -R "$REPO" --name-only)"
+          if grep -q '^supabase/migrations/' <<<"$files"; then
             echo "This PR changes migrations; merge it yourself so the deploy runs."
             exit 0
           fi
