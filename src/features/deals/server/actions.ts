@@ -296,7 +296,9 @@ export async function resolveDisputeAction(formData: FormData): Promise<never> {
 	if (
 		!(["complete", "cancel", "resume_delivery"] as const).includes(
 			outcome as "complete" | "cancel" | "resume_delivery",
-		)
+		) ||
+		!resolution ||
+		resolution.length > 3000
 	) {
 		redirect(`/deals/${dealId}?error=resolution`);
 	}
