@@ -8,27 +8,27 @@ Buyers and sellers record agreed terms, payment evidence, delivery confirmation,
 
 ## Progress
 
-**About 50% complete.** The foundation is finished; each remaining feature has one owner.
+**Almost complete.** The lead built the app; each member finishes one small task with 2 steps.
 
-| Task                         | Owner               | What                                                  | Status   |
-| ---------------------------- | ------------------- | ----------------------------------------------------- | -------- |
-| [TT-01](docs/tasks/TT-01.md) | `@Joelorbit` (lead) | Foundation, database, CI, AI review, release          | ✅ Done  |
-| [TT-02](docs/tasks/TT-02.md) | `@BeteLhem401`      | User flows, wireframes, UI and accessibility review   | ⏳ To do |
-| [TT-03](docs/tasks/TT-03.md) | `@ermi-mu`          | Profile page and password reset                       | ⏳ To do |
-| [TT-04](docs/tasks/TT-04.md) | `@FrehiwetZ`        | Deal timeline, evidence list, simulated ledger        | ⏳ To do |
-| [TT-05](docs/tasks/TT-05.md) | `@lA12-coder`       | Invitation review, accept/decline, link controls      | ⏳ To do |
-| [TT-06](docs/tasks/TT-06.md) | `@Surafel13`        | Payment reference, private file upload, seller review | ⏳ To do |
-| [TT-07](docs/tasks/TT-07.md) | `@robarikita`       | Terms changes, delivery proof, buyer confirmation     | ⏳ To do |
-| [TT-08](docs/tasks/TT-08.md) | `@Itspomy`          | Disputes and administrator resolution                 | ⏳ To do |
+| Task                         | Owner               | What                                                          | Status   |
+| ---------------------------- | ------------------- | ------------------------------------------------------------- | -------- |
+| [TT-01](docs/tasks/TT-01.md) | `@Joelorbit` (lead) | The app: foundation, every deal step, disputes, CI, AI review | ✅ Done  |
+| [TT-02](docs/tasks/TT-02.md) | `@BeteLhem401`      | User flow diagrams and a UI review (no code)                  | ⏳ To do |
+| [TT-03](docs/tasks/TT-03.md) | `@ermi-mu`          | Profile and password links, session tests                     | ⏳ To do |
+| [TT-04](docs/tasks/TT-04.md) | `@FrehiwetZ`        | Timeline date format, presentation tests                      | ⏳ To do |
+| [TT-05](docs/tasks/TT-05.md) | `@lA12-coder`       | Invitation expiry date, invite tests                          | ⏳ To do |
+| [TT-06](docs/tasks/TT-06.md) | `@Surafel13`        | File size check on the evidence form                          | ⏳ To do |
+| [TT-07](docs/tasks/TT-07.md) | `@robarikita`       | Terms history, deadline countdown                             | ⏳ To do |
+| [TT-08](docs/tasks/TT-08.md) | `@Itspomy`          | Dispute history on the deal page                              | ⏳ To do |
 
-Unfinished screens show a dashed **🚧 In progress · TT-0N** box naming their task.
+Two spots on the deal page show a dashed **🚧 In progress · TT-0N** box until TT-07 and TT-08 land.
 
 ## Team members: start here
 
-Read **[the team task board](docs/TEAM_TASKS.md)**. It has the 15-minute setup and the five steps for your task. In short:
+Read **[the team task board](docs/TEAM_TASKS.md)**. It has the 15-minute setup and how to hand in your task. In short:
 
 1. Switch to your branch (it already exists, with a draft pull request).
-2. Follow your task file in `docs/tasks/` and push your commits.
+2. Do the 2 steps in your task file in `docs/tasks/`, and push.
 3. The AI reviewer comments on every push. Fix what it flags.
 4. Click **Ready for review**. The lead reads it and merges.
 

@@ -30,7 +30,8 @@ export interface Database {
 					created_at: string;
 					updated_at: string;
 				},
-				{ id: string; display_name?: string }
+				{ id: string; display_name?: string },
+				{ display_name?: string; updated_at?: string }
 			>;
 			deals: Table<{
 				id: string;
