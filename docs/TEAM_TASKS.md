@@ -72,5 +72,5 @@ Stuck for more than 30 minutes? Ask in the team chat or comment on your issue, w
 
 1. Each PR links its issue and lists how it was checked, with screenshots for UI changes.
 2. GitHub Actions runs lint, typecheck, unit tests, the production build, and the database integration tests. Reviewdog comments on lint findings in changed lines; fix or explain them.
-3. The `ai-review` check reviews every push with Google Gemini. It approves the PR, or requests changes and fails when it finds a blocking problem. With auto-merge on, the PR merges by itself once all checks pass. Ask the lead in the PR when you disagree with a finding.
+3. The `ai-review` check reviews every push with Google Gemini. It approves the PR, or requests changes and fails when it finds a blocking problem. The lead merges an approved PR; the lead's own PRs merge by themselves once approved. The review rules are in `.github/code-review.md`. Ask the lead in the PR when you disagree with a finding.
 4. After a merge, the lead marks the task ✅ here and in the README, and closes the issue.

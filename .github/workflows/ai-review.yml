@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: ai-review-${{ github.event.pull_request.number }}
@@ -16,10 +15,40 @@ concurrency:
 jobs:
   ai-review:
     name: ai-review
+    # Drafts are skipped; marking a PR ready for review starts the review.
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: Joelorbit/code-review@v1
         with:
           api-key: ${{ secrets.GEMINI_API_KEY }}
-          guidelines: docs/ARCHITECTURE.md,docs/TEAM_TASKS.md,docs/SUPABASE_SETUP.md
+          guidelines: .github/code-review.md,docs/ARCHITECTURE.md,docs/TEAM_TASKS.md
+
+  auto-merge:
+    name: auto-merge
+    needs: ai-review
+    # Only the lead's own PRs merge by themselves. Teammate PRs wait for the lead.
+    if: ${{ github.event.pull_request.user.login == github.repository_owner }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge once every required check passes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Migrations deploy only on a push by the lead, so the lead merges those by hand.
+          files="$(gh pr diff "$PR" -R "$REPO" --name-only)"
+          if grep -q '^supabase/migrations/' <<<"$files"; then
+            echo "This PR changes migrations; merge it yourself so the deploy runs."
+            exit 0
+          fi
+          gh pr merge "$PR" -R "$REPO" --auto --merge --delete-branch
