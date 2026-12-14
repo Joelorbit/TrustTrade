@@ -1,22 +1,14 @@
 ## What changed
 
-## Related issue
+## Task
 
 Closes #
 
 ## How I checked it
 
-- [ ] `npm run lint`
-- [ ] `npm run typecheck`
-- [ ] `npm test`
-- [ ] `npm run build`
+- [ ] `npm run lint && npm run typecheck && npm test && npm run build` pass
+- [ ] I tried it in the browser with two test accounts
 
-## Screenshots (for UI changes)
+## Screenshots (for screen changes, full width and phone width)
 
-## Data, security, and privacy notes
-
-- [ ] Authorization is checked on the server and/or by tested RLS policies.
-- [ ] No secrets, real payment credentials, or sensitive personal data are included.
-- [ ] Payment/ledger language remains clearly simulated.
-
-## Reviewer notes
+## Notes for the lead

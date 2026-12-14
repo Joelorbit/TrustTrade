@@ -31,6 +31,9 @@ export default async function DashboardPage({
 		<div className="app-shell">
 			<AppHeader email={email} isAdmin={isAdminClaims(claims)} />
 			<main className="app-main">
+				{params.notice === "password-changed" && (
+					<p className="notice notice-success">Your password was changed.</p>
+				)}
 				{params.notice === "declined" && (
 					<p className="notice notice-success">
 						You declined the invitation. The creator can see the deal was
