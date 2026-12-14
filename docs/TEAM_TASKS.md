@@ -16,8 +16,8 @@ In the app, a dashed **🚧 In progress · TT-0N** box marks where each unfinish
 | [TT-04](tasks/TT-04.md) · #4 | `@FrehiwetZ` (Frehiwet)   | Deal timeline, evidence list, simulated ledger        | Now                                | ⏳                                        |
 | [TT-05](tasks/TT-05.md) · #5 | `@lA12-coder` (Lidet)     | Invitation review, accept/decline, new link, revoke   | Now                                | ⏳                                        |
 | [TT-06](tasks/TT-06.md) · #6 | `@Surafel13` (Surafel)    | Payment reference, private file upload, seller review | Now (browser test after TT-05)     | ⏳                                        |
-| [TT-07](tasks/TT-07.md)      | Member 7 (to be assigned) | Terms changes, delivery proof, buyer confirmation     | Now (delivery part after TT-06)    | ⏳                                        |
-| [TT-08](tasks/TT-08.md)      | Member 8 (to be assigned) | Disputes, admin queue, admin resolution               | Now (dispute evidence after TT-06) | ⏳                                        |
+| [TT-07](tasks/TT-07.md)      | robarikita                | Terms changes, delivery proof, buyer confirmation     | Now (delivery part after TT-06)    | ⏳                                        |
+| [TT-08](tasks/TT-08.md)      | Itspomy                   | Disputes, admin queue, admin resolution               | Now (dispute evidence after TT-06) | ⏳                                        |
 
 If the team has fewer than eight people, the lead reassigns TT-07 and TT-08. Update the Status column (and the README's **Progress** table) when a task changes state.
 

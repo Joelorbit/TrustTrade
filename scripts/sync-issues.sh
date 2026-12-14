@@ -38,8 +38,8 @@ tasks=(
 	"TT-04|4|FrehiwetZ"
 	"TT-05|5|lA12-coder"
 	"TT-06|6|Surafel13"
-	"TT-07||${TT07_OWNER:-}"
-	"TT-08||${TT08_OWNER:-}"
+	"TT-07|10|${TT07_OWNER:-robarikita}"
+	"TT-08|11|${TT08_OWNER:-Itspomy}"
 )
 
 for entry in "${tasks[@]}"; do
@@ -75,7 +75,8 @@ for entry in "${tasks[@]}"; do
 
 	if [[ -z "$owner" ]]; then
 		echo "  No owner yet. Set ${task/-/}_OWNER=github-user and run again."
-	elif gh issue edit "$number" -R "$repo" --add-assignee "$owner" >/dev/null 2>&1; then
+	elif gh issue edit "$number" -R "$repo" --add-assignee "$owner" >/dev/null 2>&1 &&
+		[[ $'\n'"$(gh issue view "$number" -R "$repo" --json assignees --jq '.assignees[].login')"$'\n' == *$'\n'"$owner"$'\n'* ]]; then
 		echo "  Assigned @$owner"
 	else
 		echo "  Could not assign @$owner yet: they must accept the repository invitation first."

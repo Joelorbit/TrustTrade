@@ -12,20 +12,20 @@ This README is the shared project plan. The implementation uses TypeScript, Next
 
 **Overall: about 50% complete.** The foundation is finished; the remaining features are assigned to team members.
 
-| Area                                                                 | Task  | Owner                     | Status                           |
-| -------------------------------------------------------------------- | ----- | ------------------------- | -------------------------------- |
-| Project setup, CI, code review gate, docs                            | TT-01 | `@Joelorbit` (lead)       | ✅ Done                          |
-| Database: schema, security rules, private storage, all deal commands | TT-01 | `@Joelorbit` (lead)       | ✅ Done (with integration tests) |
-| Sign-up, sign-in, sign-out, verified sessions                        | TT-01 | `@Joelorbit` (lead)       | ✅ Done                          |
-| Landing page, dashboard, create a deal with private link             | TT-01 | `@Joelorbit` (lead)       | ✅ Done                          |
-| Shared Supabase project, demo deploy, release                        | TT-01 | `@Joelorbit` (lead)       | ⏳ Owner steps in progress       |
-| User flows, wireframes, UI and accessibility review                  | TT-02 | `@BeteLhem401`            | ⏳ To do                         |
-| Profile page and password reset                                      | TT-03 | `@ermi-mu`                | ⏳ To do                         |
-| Deal timeline, evidence list, simulated ledger                       | TT-04 | `@FrehiwetZ`              | ⏳ To do                         |
-| Invitation review, accept/decline, link controls                     | TT-05 | `@lA12-coder`             | ⏳ To do                         |
-| Payment reference, evidence upload, seller review                    | TT-06 | `@Surafel13`              | ⏳ To do                         |
-| Terms changes, delivery proof, buyer confirmation                    | TT-07 | Member 7 (to be assigned) | ⏳ To do                         |
-| Disputes and administrator resolution                                | TT-08 | Member 8 (to be assigned) | ⏳ To do                         |
+| Area                                                                 | Task  | Owner               | Status                           |
+| -------------------------------------------------------------------- | ----- | ------------------- | -------------------------------- |
+| Project setup, CI, code review gate, docs                            | TT-01 | `@Joelorbit` (lead) | ✅ Done                          |
+| Database: schema, security rules, private storage, all deal commands | TT-01 | `@Joelorbit` (lead) | ✅ Done (with integration tests) |
+| Sign-up, sign-in, sign-out, verified sessions                        | TT-01 | `@Joelorbit` (lead) | ✅ Done                          |
+| Landing page, dashboard, create a deal with private link             | TT-01 | `@Joelorbit` (lead) | ✅ Done                          |
+| Shared Supabase project, demo deploy, release                        | TT-01 | `@Joelorbit` (lead) | ⏳ Owner steps in progress       |
+| User flows, wireframes, UI and accessibility review                  | TT-02 | `@BeteLhem401`      | ⏳ To do                         |
+| Profile page and password reset                                      | TT-03 | `@ermi-mu`          | ⏳ To do                         |
+| Deal timeline, evidence list, simulated ledger                       | TT-04 | `@FrehiwetZ`        | ⏳ To do                         |
+| Invitation review, accept/decline, link controls                     | TT-05 | `@lA12-coder`       | ⏳ To do                         |
+| Payment reference, evidence upload, seller review                    | TT-06 | `@Surafel13`        | ⏳ To do                         |
+| Terms changes, delivery proof, buyer confirmation                    | TT-07 | robarikita          | ⏳ To do                         |
+| Disputes and administrator resolution                                | TT-08 | Itspomy             | ⏳ To do                         |
 
 Each task's steps are in [the team task board](docs/TEAM_TASKS.md). Unfinished screens show a dashed **🚧 In progress** box naming their task.
 
@@ -112,8 +112,8 @@ Each task has one directly responsible owner; teammates can pair and review acro
 | `@FrehiwetZ` (Frehiwet)        | TT-04 | Deal history: timeline, evidence list, and simulated ledger display.                                                    |
 | `@lA12-coder` (Lidet Admassu)  | TT-05 | Invitations: review, accept/decline, new link, and revoke.                                                              |
 | `@Surafel13` (Surafel Tesfaye) | TT-06 | Payment step: reusable evidence form, private file upload, and seller review.                                           |
-| Member 7 (to be assigned)      | TT-07 | Terms changes, delivery proof, and buyer confirmation.                                                                  |
-| Member 8 (to be assigned)      | TT-08 | Disputes, administrator queue, and resolution.                                                                          |
+| robarikita                     | TT-07 | Terms changes, delivery proof, and buyer confirmation.                                                                  |
+| Itspomy                        | TT-08 | Disputes, administrator queue, and resolution.                                                                          |
 
 ## Delivery plan: start to finish
 
