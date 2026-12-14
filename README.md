@@ -33,7 +33,7 @@ npm run build
 
 GitHub Actions also applies both migrations to a disposable PostgreSQL database and runs the RLS/transaction checks in `supabase/tests/transaction_commands.sql`. To run that integration script locally, point `TRUSTTRADE_TEST_DATABASE_URL` at a disposable Supabase database that already has both migrations applied, then run `npm run test:db`. The script rolls back its test accounts and rows when it finishes.
 
-To connect a Supabase project, follow [the shared Supabase setup guide](docs/SUPABASE_SETUP.md). Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL`. Apply migrations `202612130001_initial_schema.sql` and `202612130002_transaction_commands.sql` in that order. Never add a service-role key to the browser or commit `.env.local`.
+To connect a Supabase project, follow [the shared Supabase setup guide](docs/SUPABASE_SETUP.md). Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL`. The owner-only GitHub Actions workflow applies committed migrations to the shared demo database. Never add a service-role key to the browser or commit `.env.local`.
 
 The current Supabase Free plan lists a 500 MB database, 1 GB storage, unlimited team members, pauses after one week of inactivity, and no automatic backups. Use synthetic demo data and export anything important. Verify current limits before deployment in [Supabase pricing](https://supabase.com/pricing).
 
@@ -225,7 +225,7 @@ Consider provider integration, a fuller marketplace, notifications, richer dispu
 Starter foundation is pushed; feature development follows the [team task board](docs/TEAM_TASKS.md).
 
 - **Current phase:** Core MVP implementation is ready for shared-project setup and teammate review.
-- **Next milestone:** Owner creates/configures the shared Supabase project, applies both migrations, and verifies the guided UI smoke flow.
+- **Next milestone:** Owner creates/configures the shared Supabase project and GitHub deploy credentials; the migration workflow applies the schema, then the team verifies the guided UI smoke flow. The owner's ordered manual steps are in the [owner checklist](docs/OWNER_CHECKLIST.md).
 - **Implemented in the repository:** Email/password auth, verified claims, RLS and transactional RPCs, private invitation create/accept/revoke/reissue/expiry, versioned terms, idempotent payment evidence and seller review, private file evidence, delivery confirmation, disputes/admin queue, simulated ledger, responsive screens, unit/database integration tests, and CI.
 - **GitHub review controls:** `main` requires `database`, `quality`, and `owner-review`; teammate PRs require owner approval while owner-authored PRs do not. An owner-only ruleset restricts merges to the repository owner. Reviewdog posts open-source static-analysis comments on changed PR lines.
 - **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, owner review/usability pass, assignments to #2/#4/#5 after their pending collaborator invitations are accepted, and free-host deployment.

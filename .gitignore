@@ -37,6 +37,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Supabase CLI's local project metadata
+/supabase/.branches/
+/supabase/.temp/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
