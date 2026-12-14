@@ -39,7 +39,7 @@ If the team has fewer than eight people, the lead reassigns TT-07 and TT-08. Upd
 ## How to do your task
 
 1. Get the latest code: `git checkout main` then `git pull`.
-2. Make your branch (its name is in your task file): `git checkout -b feat/tt-0N-short-name`.
+2. Switch to your branch. The lead already made it, with a draft pull request linked to your issue (#13 to #19): `git switch feat/tt-0N-short-name` (the name is in your task file).
 3. Follow your task file step by step. Commit after each step that works:
 
    ```bash
@@ -53,7 +53,7 @@ If the team has fewer than eight people, the lead reassigns TT-07 and TT-08. Upd
    npm run lint && npm run typecheck && npm test && npm run build
    ```
 
-5. Push your branch with `git push -u origin feat/tt-0N-short-name`, then open GitHub and click **Compare & pull request**. Fill in the template, write `Closes #<your issue>`, and add screenshots for screen changes. You may open it as a draft early to get feedback.
+5. Push with `git push`. Your commits appear in your draft pull request and the checks run. When your task's "Done when" boxes are ticked and the checks are green, add screenshots for screen changes and click **Ready for review**.
 6. Wait for the green checks and the lead's review. To fix review comments, commit and push again on the same branch.
 7. If `main` changed while you worked, update your branch with `git pull origin main`, fix any conflicts, and push.
 
