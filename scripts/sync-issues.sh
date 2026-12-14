@@ -47,9 +47,8 @@ for entry in "${tasks[@]}"; do
 	file="$tasks_dir/$task.md"
 	# "# TT-04 · Deal timeline, ..." becomes "[TT-04] Deal timeline, ..."
 	title="[$task] $(head -n 1 "$file" | sed -E 's/^# TT-[0-9]+ · //')"
-	spec_url="https://github.com/$repo/blob/main/$file"
 	{
-		echo "> Task spec: $spec_url. Edit that file, not this issue; the owner syncs it here."
+		echo "> 👋 **This is your task.** New to Git or GitHub? Read the [team guide](https://github.com/$repo/blob/main/docs/TEAM_TASKS.md) first. Stuck? Comment on this issue."
 		echo
 		# Relative links only work inside the repository; point them at main.
 		tail -n +2 "$file" | sed -E "s#\]\(\.\./#](https://github.com/$repo/blob/main/docs/#g"
@@ -65,7 +64,7 @@ for entry in "${tasks[@]}"; do
 		number="${url##*/}"
 		echo "Created #$number $title"
 	elif [[ "${RESYNC_BODY:-0}" != "1" ]] &&
-		[[ "$(gh issue view "$number" -R "$repo" --json body --jq .body)" == "> Task spec:"* ]]; then
+		[[ "$(gh issue view "$number" -R "$repo" --json body --jq .body)" == "> 👋"* ]]; then
 		gh issue edit "$number" -R "$repo" --title "$title" >/dev/null
 		echo "Kept #$number body (already synced; RESYNC_BODY=1 overwrites it)"
 	else
