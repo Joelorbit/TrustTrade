@@ -2,8 +2,6 @@
 
 This guide is for the repository owner and teammates connecting the TrustTrade MVP to one shared demo database. The repo contains the migrations and app configuration; creating the hosted project and granting people access must be done by someone with permission in the Supabase organization.
 
-The repository owner's step-by-step version of this guide, in the order to do it, is the [owner checklist](OWNER_CHECKLIST.md).
-
 ## 1. Create the shared project
 
 Create one Supabase project on the Free plan for development and synthetic demo data. Invite the repository owner and developers to the Supabase organization/project with the least access they need; Developer access is enough for normal project work. Keep one or two trusted owners/admins responsible for project settings and recovery.
