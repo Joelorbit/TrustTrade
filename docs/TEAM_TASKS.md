@@ -1,22 +1,22 @@
 # Team task board
 
-TrustTrade is about half built. The lead built the foundation (TT-01): accounts, the full database with its security rules and deal commands, automated checks, the dashboard, and **Create a deal**. Every other member owns one feature (TT-02 to TT-08). Each task has a step-by-step file in `docs/tasks/`, a GitHub issue with the same text, and a ready-made branch with a draft pull request.
+The lead built the app: accounts, the database and its security rules, every deal step, disputes, and the automated checks. Every other member has **one small task with 2 steps** (TT-02 to TT-08). Each task has a step-by-step file in `docs/tasks/`, a GitHub issue with the same text, and a ready-made branch with a draft pull request.
 
-In the app, a dashed **🚧 In progress · TT-0N** box marks where each unfinished feature goes. Your feature replaces your box.
+In the app, a dashed **🚧 In progress · TT-0N** box marks the places still waiting for TT-07 and TT-08.
 
 **Status key:** ⏳ To do · 🔨 In progress · 👀 Ready for review · ✅ Done (merged)
 
-| Task                    | Owner                     | What you build                                        | Branch and draft PR                 | Status |
-| ----------------------- | ------------------------- | ----------------------------------------------------- | ----------------------------------- | ------ |
-| [TT-02](tasks/TT-02.md) | `@BeteLhem401` (BeteLhem) | User flows, wireframes, UI review, CSS clean-up       | `feat/tt-02-ui-review` · #13        | ⏳     |
-| [TT-03](tasks/TT-03.md) | `@ermi-mu` (Ermias)       | Profile page, password reset, session tests           | `feat/tt-03-profile-password` · #14 | ⏳     |
-| [TT-04](tasks/TT-04.md) | `@FrehiwetZ` (Frehiwet)   | Deal timeline, evidence list, simulated ledger        | `feat/tt-04-deal-history` · #15     | ⏳     |
-| [TT-05](tasks/TT-05.md) | `@lA12-coder` (Lidet)     | Invitation review, accept/decline, new link, revoke   | `feat/tt-05-invitations` · #16      | ⏳     |
-| [TT-06](tasks/TT-06.md) | `@Surafel13` (Surafel)    | Payment reference, private file upload, seller review | `feat/tt-06-payment-evidence` · #17 | ⏳     |
-| [TT-07](tasks/TT-07.md) | `@robarikita`             | Terms changes, delivery proof, buyer confirmation     | `feat/tt-07-delivery-terms` · #18   | ⏳     |
-| [TT-08](tasks/TT-08.md) | `@Itspomy`                | Disputes, admin queue, admin resolution               | `feat/tt-08-disputes` · #19         | ⏳     |
+| Task                    | Owner                     | Your 2 small steps                           | Branch and draft PR                 | Status |
+| ----------------------- | ------------------------- | -------------------------------------------- | ----------------------------------- | ------ |
+| [TT-02](tasks/TT-02.md) | `@BeteLhem401` (BeteLhem) | User flow diagrams and a UI review (no code) | `feat/tt-02-ui-review` · #13        | ⏳     |
+| [TT-03](tasks/TT-03.md) | `@ermi-mu` (Ermias)       | Profile and password links, session tests    | `feat/tt-03-profile-password` · #14 | ⏳     |
+| [TT-04](tasks/TT-04.md) | `@FrehiwetZ` (Frehiwet)   | Timeline date format, presentation tests     | `feat/tt-04-deal-history` · #15     | ⏳     |
+| [TT-05](tasks/TT-05.md) | `@lA12-coder` (Lidet)     | Invitation expiry date, invite tests         | `feat/tt-05-invitations` · #16      | ⏳     |
+| [TT-06](tasks/TT-06.md) | `@Surafel13` (Surafel)    | File size check on the evidence form         | `feat/tt-06-payment-evidence` · #17 | ⏳     |
+| [TT-07](tasks/TT-07.md) | `@robarikita`             | Terms history, deadline countdown            | `feat/tt-07-delivery-terms` · #18   | ⏳     |
+| [TT-08](tasks/TT-08.md) | `@Itspomy`                | Dispute history on the deal page             | `feat/tt-08-disputes` · #19         | ⏳     |
 
-Everyone can start now. Where a task depends on another, its task file says which part to leave for later.
+Everyone can start now; no task waits for another. Each takes an afternoon or two.
 
 ## First-time setup (about 15 minutes)
 

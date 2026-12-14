@@ -1,27 +1,34 @@
+import { randomBytes, randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
 import { AppFooter, AppHeader } from "@/features/app/app-header";
 import { getDealDetails } from "@/features/deals/data/queries";
 import {
+	eventLabel,
 	formatDate,
 	formatEtb,
+	ledgerLabel,
 	statusLabels,
 } from "@/features/deals/domain/presentation";
+import {
+	confirmDeliveryAction,
+	markDeliverySentAction,
+	openDisputeAction,
+	proposeTermsRevisionAction,
+	resolveDisputeAction,
+	respondToTermsRevisionAction,
+	reviewPaymentAction,
+	revokeInvitationAction,
+} from "@/features/deals/server/actions";
+import { EvidenceForm } from "@/features/deals/ui/evidence-form";
+import { IdempotencyField } from "@/features/deals/ui/idempotency-field";
+import { InvitationLinkForm } from "@/features/deals/ui/invitation-link-form";
 import { PlannedFeature } from "@/features/deals/ui/planned-feature";
 import { isAdminClaims, requireUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const metadata = { title: "Deal details · TrustTrade" };
-
-const activeStatuses = [
-	"awaiting_payment_evidence",
-	"payment_review",
-	"awaiting_delivery",
-	"awaiting_buyer_confirmation",
-];
-const closedStatuses = ["completed", "cancelled", "expired"];
 
 export default async function DealDetailPage({
 	params,
@@ -43,112 +50,19 @@ export default async function DealDetailPage({
 		(item) => item.user_id !== userId,
 	);
 	const isCreator = participant?.is_creator ?? false;
-	const status = details.deal.status;
-	const role = participant?.role;
+	const pendingTerms = details.deal.terms_change_pending_version
+		? details.terms.find(
+				(item) => item.version === details.deal.terms_change_pending_version,
+			)
+		: null;
+	const hasSubmittedDelivery = details.evidence.some(
+		(item) => item.evidence_type === "delivery" && item.submitted_by === userId,
+	);
+	const paymentEvidence = details.evidence.filter(
+		(item) => item.evidence_type === "payment",
+	);
 	const email =
 		typeof claims.email === "string" ? claims.email : "Signed-in user";
-
-	// Each entry is a step the current user could take at this status.
-	// Team tasks replace these placeholders with the real forms.
-	const nextSteps: ReactNode[] = [];
-	if (status === "awaiting_acceptance" && isCreator) {
-		nextSteps.push(
-			<PlannedFeature
-				key="invite"
-				task="TT-05"
-				title="Make a new invitation link or revoke it"
-			>
-				Until then, share the private link you copied when you created the deal.
-			</PlannedFeature>,
-		);
-	}
-	if (status === "awaiting_acceptance" && participant && !isCreator) {
-		nextSteps.push(
-			<p className="muted-copy" key="reviewing">
-				This invitation is being reviewed.
-			</p>,
-		);
-	}
-	if (status === "awaiting_payment_evidence" && role === "buyer") {
-		nextSteps.push(
-			<PlannedFeature key="pay" task="TT-06" title="Submit a payment reference">
-				The buyer adds a reference note or file for the seller to check.
-			</PlannedFeature>,
-		);
-	}
-	if (status === "payment_review" && role === "seller") {
-		nextSteps.push(
-			<PlannedFeature
-				key="review"
-				task="TT-06"
-				title="Review the buyer's payment reference"
-			>
-				The seller records whether they received payment. TrustTrade does not
-				verify external funds.
-			</PlannedFeature>,
-		);
-	}
-	if (status === "awaiting_delivery" && role === "seller") {
-		nextSteps.push(
-			<PlannedFeature
-				key="deliver"
-				task="TT-07"
-				title="Add delivery proof and mark delivery sent"
-			/>,
-		);
-	}
-	if (status === "awaiting_buyer_confirmation" && role === "buyer") {
-		nextSteps.push(
-			<PlannedFeature
-				key="confirm"
-				task="TT-07"
-				title="Confirm receipt and complete the deal"
-			/>,
-		);
-	}
-	if (status === "awaiting_payment_evidence" && participant) {
-		nextSteps.push(
-			<PlannedFeature
-				key="revise"
-				task="TT-07"
-				title="Propose a change to the terms"
-			/>,
-		);
-	}
-	if (activeStatuses.includes(status) && participant) {
-		nextSteps.push(
-			<PlannedFeature key="dispute" task="TT-08" title="Open a dispute" />,
-		);
-	}
-	if (status === "disputed" && isAdmin) {
-		nextSteps.push(
-			<PlannedFeature
-				key="resolve"
-				task="TT-08"
-				title="Record the administrator's resolution"
-			/>,
-		);
-	}
-	if (status === "disputed" && participant) {
-		nextSteps.push(
-			<PlannedFeature
-				key="dispute-evidence"
-				task="TT-08"
-				title="Add a note or evidence for the dispute"
-			/>,
-		);
-	}
-	if (nextSteps.length === 0) {
-		nextSteps.push(
-			<p className="muted-copy" key="waiting">
-				{closedStatuses.includes(status)
-					? "This deal is closed. Its record stays available here."
-					: participant
-						? "Nothing to do right now. Waiting for the other participant."
-						: "Administrator view. No action is needed at this status."}
-			</p>,
-		);
-	}
 
 	return (
 		<div className="app-shell">
@@ -178,9 +92,9 @@ export default async function DealDetailPage({
 								: "Administrator review access. This deal is paused while the dispute is reviewed."}
 						</p>
 					</div>
-					<span className={`status-pill status-${status}`}>
+					<span className={`status-pill status-${details.deal.status}`}>
 						<span className="status-dot" />
-						{statusLabels[status]}
+						{statusLabels[details.deal.status]}
 					</span>
 				</section>
 
@@ -220,14 +134,47 @@ export default async function DealDetailPage({
 									value={formatDate(details.deal.deadline_at)}
 								/>
 							</div>
-							{(details.deal.terms_change_pending_version ||
-								details.terms.length > 1) && (
-								<PlannedFeature
-									task="TT-07"
-									title="Proposed changes and earlier terms versions"
-								>
-									{countText(details.terms.length, "terms version")} saved for
-									this deal.
+							{details.deal.terms_change_pending_version && pendingTerms && (
+								<div className="revision-box">
+									<h3>
+										Proposed terms · version{" "}
+										{details.deal.terms_change_pending_version}
+									</h3>
+									<p>
+										The deal pauses until both participants accept or decline
+										this version.
+									</p>
+									<PendingTerms terms={pendingTerms.terms} />
+									{pendingTerms.created_by !== userId && (
+										<form
+											action={respondToTermsRevisionAction}
+											className="inline-actions"
+										>
+											<input type="hidden" name="dealId" value={id} />
+											<IdempotencyField />
+											<button
+												type="submit"
+												className="button button-primary button-small"
+												name="accept"
+												value="true"
+											>
+												Accept revision
+											</button>
+											<button
+												type="submit"
+												className="button button-secondary button-small"
+												name="accept"
+												value="false"
+											>
+												Decline revision
+											</button>
+										</form>
+									)}
+								</div>
+							)}
+							{details.terms.length > 1 && (
+								<PlannedFeature task="TT-07" title="Previous terms versions">
+									List older versions of the terms here.
 								</PlannedFeature>
 							)}
 						</section>
@@ -239,10 +186,31 @@ export default async function DealDetailPage({
 									<p>Actions are recorded as they happen.</p>
 								</div>
 							</div>
-							<PlannedFeature task="TT-04" title="Show who did what, and when">
-								{countText(details.events.length, "event")} recorded for this
-								deal.
-							</PlannedFeature>
+							{details.events.length === 0 ? (
+								<p className="muted-copy">No activity has been recorded yet.</p>
+							) : (
+								<ol className="activity-list">
+									{details.events.map((event) => (
+										<li key={event.id}>
+											<span className="activity-dot" />
+											<div>
+												<strong>{eventLabel(event.event_type)}</strong>
+												<small>
+													{event.actor_id === userId
+														? "You"
+														: "Participant or administrator"}{" "}
+													·{" "}
+													{new Intl.DateTimeFormat("en-ET", {
+														dateStyle: "medium",
+														timeStyle: "short",
+														timeZone: "Africa/Addis_Ababa",
+													}).format(new Date(event.created_at))}
+												</small>
+											</div>
+										</li>
+									))}
+								</ol>
+							)}
 						</section>
 
 						<section className="content-panel evidence-panel">
@@ -255,9 +223,39 @@ export default async function DealDetailPage({
 									</p>
 								</div>
 							</div>
-							<PlannedFeature task="TT-04" title="List evidence and open files">
-								{countText(details.evidence.length, "evidence item")} added.
-							</PlannedFeature>
+							{details.evidence.length === 0 ? (
+								<p className="muted-copy">No evidence has been added.</p>
+							) : (
+								<ul className="evidence-list">
+									{details.evidence.map((item) => (
+										<li key={item.id}>
+											<div>
+												<strong>
+													{item.evidence_type === "payment"
+														? "Payment reference"
+														: item.evidence_type === "delivery"
+															? "Delivery proof"
+															: "Dispute evidence"}
+												</strong>
+												<small>
+													{item.note || "File attached"} ·{" "}
+													{formatDate(item.created_at)}
+												</small>
+											</div>
+											{item.signedUrl && (
+												<a
+													className="text-link"
+													href={item.signedUrl}
+													target="_blank"
+													rel="noreferrer"
+												>
+													View file
+												</a>
+											)}
+										</li>
+									))}
+								</ul>
+							)}
 						</section>
 
 						<section className="content-panel ledger-panel">
@@ -269,12 +267,23 @@ export default async function DealDetailPage({
 									</p>
 								</div>
 							</div>
-							<PlannedFeature
-								task="TT-04"
-								title="Show simulated ledger entries"
-							>
-								{countText(details.ledger.length, "simulated entry")} recorded.
-							</PlannedFeature>
+							{details.ledger.length === 0 ? (
+								<p className="muted-copy">No simulated ledger entries yet.</p>
+							) : (
+								<ul className="evidence-list">
+									{details.ledger.map((entry) => (
+										<li key={entry.id}>
+											<div>
+												<strong>{ledgerLabel(entry.entry_type)}</strong>
+												<small>{formatDate(entry.created_at)}</small>
+											</div>
+											<strong>
+												{formatEtb(entry.amount_minor, entry.currency)}
+											</strong>
+										</li>
+									))}
+								</ul>
+							)}
 						</section>
 
 						{details.disputes.length > 0 && (
@@ -290,9 +299,9 @@ export default async function DealDetailPage({
 								</div>
 								<PlannedFeature
 									task="TT-08"
-									title="Show dispute reasons and outcomes"
+									title="Show each dispute and its outcome"
 								>
-									{countText(details.disputes.length, "dispute")} recorded.
+									{details.disputes.length} dispute record(s) to show here.
 								</PlannedFeature>
 							</section>
 						)}
@@ -306,7 +315,247 @@ export default async function DealDetailPage({
 									<p>Only the right participant can take each action.</p>
 								</div>
 							</div>
-							<div className="planned-feature-stack">{nextSteps}</div>
+							{details.deal.status === "awaiting_acceptance" && isCreator && (
+								<div className="action-block">
+									<p>
+										Waiting for the invited person to review these terms. If you
+										lost the link, create a fresh one; that disables the
+										previous link.
+									</p>
+									<InvitationLinkForm
+										dealId={id}
+										idempotencyKey={randomUUID()}
+										inviteToken={randomBytes(32).toString("base64url")}
+									/>
+									<form action={revokeInvitationAction} className="top-gap">
+										<input type="hidden" name="dealId" value={id} />
+										<IdempotencyField />
+										<button
+											className="button button-secondary button-small"
+											type="submit"
+										>
+											Revoke invitation
+										</button>
+									</form>
+								</div>
+							)}
+							{details.deal.status === "awaiting_payment_evidence" &&
+								participant?.role === "buyer" && (
+									<EvidenceForm
+										dealId={id}
+										evidenceType="payment"
+										label="Payment reference or note"
+										idempotencyKey={randomUUID()}
+										paymentSubmitKey={randomUUID()}
+									/>
+								)}
+							{details.deal.status === "payment_review" &&
+								participant?.role === "seller" && (
+									<div className="action-block">
+										<p>
+											Review the buyer's latest reference and record whether you
+											received payment. This is your statement; TrustTrade does
+											not verify external funds.
+										</p>
+										{paymentEvidence
+											.filter(
+												(item) =>
+													item.id === details.deal.pending_payment_evidence_id,
+											)
+											.map((item) => (
+												<form
+													action={reviewPaymentAction}
+													className="review-row"
+													key={item.id}
+												>
+													<input type="hidden" name="dealId" value={id} />
+													<input
+														type="hidden"
+														name="evidenceId"
+														value={item.id}
+													/>
+													<IdempotencyField />
+													<span>{item.note || "File submitted"}</span>
+													<button
+														type="submit"
+														className="button button-primary button-small"
+														name="received"
+														value="true"
+													>
+														I received it
+													</button>
+													<button
+														type="submit"
+														className="button button-secondary button-small"
+														name="received"
+														value="false"
+													>
+														Ask for another reference
+													</button>
+												</form>
+											))}
+									</div>
+								)}
+							{details.deal.status === "awaiting_delivery" &&
+								participant?.role === "seller" && (
+									<div className="action-block">
+										<EvidenceForm
+											dealId={id}
+											evidenceType="delivery"
+											label="Delivery note or handover proof"
+											idempotencyKey={randomUUID()}
+										/>
+										{hasSubmittedDelivery && (
+											<form action={markDeliverySentAction} className="top-gap">
+												<input type="hidden" name="dealId" value={id} />
+												<IdempotencyField />
+												<button
+													className="button button-primary button-small"
+													type="submit"
+												>
+													Mark delivery sent
+												</button>
+											</form>
+										)}
+									</div>
+								)}
+							{details.deal.status === "awaiting_buyer_confirmation" &&
+								participant?.role === "buyer" && (
+									<div className="action-block">
+										<p>
+											Confirm only after you have received the item or service.
+										</p>
+										<form action={confirmDeliveryAction}>
+											<input type="hidden" name="dealId" value={id} />
+											<IdempotencyField />
+											<button
+												className="button button-primary button-small"
+												type="submit"
+											>
+												Confirm receipt and complete
+											</button>
+										</form>
+									</div>
+								)}
+							{details.deal.status === "disputed" && isAdmin && (
+								<AdminResolutionForm dealId={id} />
+							)}
+							{details.deal.status === "disputed" && participant && (
+								<EvidenceForm
+									dealId={id}
+									evidenceType="dispute"
+									label="Add a note or evidence for the dispute"
+									idempotencyKey={randomUUID()}
+								/>
+							)}
+							{participant &&
+								[
+									"awaiting_payment_evidence",
+									"payment_review",
+									"awaiting_delivery",
+									"awaiting_buyer_confirmation",
+								].includes(details.deal.status) && (
+									<details className="secondary-action">
+										<summary>Open a dispute</summary>
+										<form
+											action={openDisputeAction}
+											className="form-stack top-gap"
+										>
+											<input type="hidden" name="dealId" value={id} />
+											<IdempotencyField />
+											<label className="field-label">
+												What went wrong?
+												<textarea
+													name="reason"
+													maxLength={3000}
+													rows={4}
+													required
+												/>
+											</label>
+											<button
+												className="button button-secondary button-small"
+												type="submit"
+											>
+												Submit dispute
+											</button>
+										</form>
+									</details>
+								)}
+							{!isCreator && details.deal.status === "awaiting_acceptance" && (
+								<p className="muted-copy">This invitation is being reviewed.</p>
+							)}
+							{details.deal.status === "awaiting_payment_evidence" &&
+								participant && (
+									<details className="secondary-action">
+										<summary>Propose a change to the terms</summary>
+										<p className="form-hint">
+											Terms can be revised before payment evidence is submitted.
+											Both participants must accept the update.
+										</p>
+										<form
+											action={proposeTermsRevisionAction}
+											className="form-stack top-gap"
+										>
+											<input type="hidden" name="dealId" value={id} />
+											<IdempotencyField />
+											<label className="field-label">
+												New title
+												<input
+													name="title"
+													maxLength={160}
+													defaultValue={details.deal.title}
+													required
+												/>
+											</label>
+											<label className="field-label">
+												New amount (ETB)
+												<input
+													name="amount"
+													type="number"
+													min="0.01"
+													step="0.01"
+													defaultValue={(
+														details.deal.amount_minor / 100
+													).toFixed(2)}
+													required
+												/>
+											</label>
+											<label className="field-label">
+												New description
+												<textarea
+													name="description"
+													maxLength={5000}
+													defaultValue={details.deal.description}
+													rows={2}
+												/>
+											</label>
+											<label className="field-label">
+												New delivery plan
+												<textarea
+													name="deliveryTerms"
+													maxLength={2000}
+													defaultValue={details.deal.delivery_terms}
+													rows={2}
+													required
+												/>
+											</label>
+											<label className="field-label">
+												New target date
+												<input
+													name="deadline"
+													type="date"
+													defaultValue={details.deal.deadline_at?.slice(0, 10)}
+												/>
+											</label>
+											<button
+												className="button button-secondary button-small"
+												type="submit"
+											>
+												Propose revised terms
+											</button>
+										</form>
+									</details>
+								)}
 						</section>
 
 						<section className="content-panel safety-panel">
@@ -338,14 +587,71 @@ function Term({ label, value }: { label: string; value: string }) {
 	);
 }
 
-function countText(count: number, noun: string): string {
-	if (count === 1) return `1 ${noun}`;
-	const plural = noun.endsWith("y") ? `${noun.slice(0, -1)}ies` : `${noun}s`;
-	return `${count} ${plural}`;
+function PendingTerms({ terms }: { terms: unknown }) {
+	const title = jsonString(terms, "title") ?? "—";
+	const amountMinor = jsonNumber(terms, "amount_minor");
+	const currency = jsonString(terms, "currency") ?? "ETB";
+	return (
+		<div className="terms-grid proposed-terms-grid">
+			<Term label="Item or service" value={title} />
+			<Term
+				label="Agreed amount"
+				value={amountMinor === null ? "—" : formatEtb(amountMinor, currency)}
+			/>
+			<Term
+				label="Description"
+				value={jsonString(terms, "description") || "No additional description"}
+			/>
+			<Term
+				label="Delivery or handover"
+				value={jsonString(terms, "delivery_terms") ?? "—"}
+			/>
+			<Term
+				label="Target date"
+				value={formatDate(jsonString(terms, "deadline_at"))}
+			/>
+		</div>
+	);
 }
 
-// Messages for the ?notice= values that deal actions redirect with.
-// Team tasks reuse these keys when their actions finish.
+function jsonString(value: unknown, key: string): string | null {
+	if (typeof value !== "object" || value === null || !(key in value))
+		return null;
+	const item = (value as Record<string, unknown>)[key];
+	return typeof item === "string" ? item : null;
+}
+
+function jsonNumber(value: unknown, key: string): number | null {
+	if (typeof value !== "object" || value === null || !(key in value))
+		return null;
+	const item = (value as Record<string, unknown>)[key];
+	return typeof item === "number" ? item : null;
+}
+
+function AdminResolutionForm({ dealId }: { dealId: string }) {
+	return (
+		<form action={resolveDisputeAction} className="form-stack top-gap">
+			<input type="hidden" name="dealId" value={dealId} />
+			<IdempotencyField />
+			<label className="field-label">
+				Outcome
+				<select name="outcome" defaultValue="resume_delivery">
+					<option value="resume_delivery">Resume previous step</option>
+					<option value="complete">Complete deal</option>
+					<option value="cancel">Cancel deal</option>
+				</select>
+			</label>
+			<label className="field-label">
+				Resolution note
+				<textarea name="resolution" maxLength={3000} rows={3} required />
+			</label>
+			<button className="button button-primary button-small" type="submit">
+				Record resolution
+			</button>
+		</form>
+	);
+}
+
 function noticeText(notice: string): string {
 	const messages: Record<string, string> = {
 		accepted:
