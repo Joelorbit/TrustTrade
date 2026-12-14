@@ -112,3 +112,8 @@ export async function getOpenDisputes() {
 		deal: byId.get(dispute.deal_id) ?? null,
 	}));
 }
+
+/** Everything the deal page loads for one deal. */
+export type DealDetails = NonNullable<
+	Awaited<ReturnType<typeof getDealDetails>>
+>;
