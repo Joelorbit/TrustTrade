@@ -4,7 +4,7 @@ TrustTrade is about half built. The team lead built the foundation (TT-01): acco
 
 In the app, a dashed **🚧 In progress · TT-0N** box marks where each unfinished feature goes. Replace your box with your feature.
 
-**Status key:** ⏳ To do · 🔨 In progress · 👀 In review (PR open) · ✅ Done (merged, CI green, owner approved)
+**Status key:** ⏳ To do · 🔨 In progress · 👀 In review (PR open) · ✅ Done (merged, CI green, AI review approved)
 
 ## Progress
 
@@ -53,8 +53,8 @@ If the team has fewer than eight people, the lead reassigns TT-07 and TT-08. Upd
    npm run lint && npm run typecheck && npm test && npm run build
    ```
 
-5. Push with `git push`. Your commits appear in your draft pull request and the checks run. When your task's "Done when" boxes are ticked and the checks are green, add screenshots for screen changes and click **Ready for review**.
-6. Wait for the green checks and the lead's review. To fix review comments, commit and push again on the same branch.
+5. Push with `git push`. Your commits appear in your draft pull request and the checks run. When your task's "Done when" boxes are ticked and the checks are green, add screenshots for screen changes and click **Ready for review**, then **Enable auto-merge** (merge commit). The PR merges by itself once the checks and the AI review pass.
+6. Wait for the green checks. The AI review comments on the exact lines it wants changed; fix them, commit, and push again on the same branch. Every push is reviewed again.
 7. If `main` changed while you worked, update your branch with `git pull origin main`, fix any conflicts, and push.
 
 Stuck for more than 30 minutes? Ask in the team chat or comment on your issue, with the error message and what you tried.
@@ -72,5 +72,5 @@ Stuck for more than 30 minutes? Ask in the team chat or comment on your issue, w
 
 1. Each PR links its issue and lists how it was checked, with screenshots for UI changes.
 2. GitHub Actions runs lint, typecheck, unit tests, the production build, and the database integration tests. Reviewdog comments on lint findings in changed lines; fix or explain them.
-3. GitHub asks `@Joelorbit` to review every teammate PR; the `owner-review` check needs approval on the latest commit. Only the lead merges to `main`.
+3. The `ai-review` check reviews every push with Claude. It approves the PR, or requests changes and fails when it finds a blocking problem. With auto-merge on, the PR merges by itself once all checks pass. Ask the lead in the PR when you disagree with a finding.
 4. After a merge, the lead marks the task ✅ here and in the README, and closes the issue.

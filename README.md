@@ -183,7 +183,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 1. **Plan work in issues.** Each issue states the user problem, expected behavior, acceptance criteria, owner, and how it will be checked. Split work that cannot be reviewed as one small change.
 2. **Use a short-lived branch per issue**, for example `feat/42-share-deal` or `fix/57-payment-retry`. Keep `main` in a working, reviewable state.
 3. **Open a pull request (PR)** that links the issue and explains what changed, how to verify it, and any migration, API, security, or configuration impact. Include screenshots for UI changes.
-4. **Review before merge.** Reviewdog posts automated Biome findings on changed lines; fix or discuss them. Teammate PRs automatically request the repository owner, and a required `owner-review` check verifies approval of the latest commit. Owner-authored PRs need no reviewer and still must pass CI. Only the repository owner can merge to `main`.
+4. **Review before merge.** Reviewdog posts automated Biome findings on changed lines. The required `ai-review` check reviews every push with Claude: it requests changes with line comments when it finds a blocking problem and approves the PR otherwise. Enable auto-merge and the PR merges as soon as CI and the review pass.
 5. **Pass repository checks** before merge. Do not commit credentials, private transaction evidence, or real personal data. Keep changes focused and update docs when behavior or setup changes.
 6. **Inspect after merge.** Confirm CI remains green, close the issue when its criteria are met, and note follow-up work separately.
 
@@ -197,7 +197,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 - [ ] Data/API/migration changes and security or privacy implications are described.
 - [ ] Documentation, environment examples, and demo data are updated where needed.
 - [ ] No secrets, real payment credentials, or sensitive personal data are included.
-- [ ] The repository owner approved the latest commit on a teammate PR and CI passed before merge.
+- [ ] The AI review approved the latest commit and CI passed before merge.
 
 ## Quality checks
 
@@ -250,5 +250,5 @@ Consider provider integration, a fuller marketplace, notifications, richer dispu
 - **Next milestone:** the lead creates the shared Supabase project and its GitHub deploy credentials, and the migration workflow applies the schema ([owner checklist](docs/OWNER_CHECKLIST.md)). Then each member builds their task on a branch and opens a PR.
 - **Implemented in the repository:** email/password auth, verified claims, the full database (schema, RLS, private evidence storage, transactional and idempotent commands for every deal step, simulated ledger), integration and unit tests, CI, the dashboard, and deal creation with a private invitation link.
 - **Being built by the team:** invitation review, payment and delivery evidence screens, terms changes, deal history display, disputes and admin resolution, profile and password reset, and the UI/accessibility review.
-- **GitHub review controls:** `main` requires `database`, `quality`, and `owner-review`; teammate PRs require owner approval while owner-authored PRs do not. An owner-only ruleset restricts merges to the repository owner. Reviewdog posts open-source static-analysis comments on changed PR lines.
+- **GitHub review controls:** `main` requires `database`, `quality`, and `ai-review` through pull requests; force-pushes and branch deletion are blocked. The AI reviewer can be wrong in both directions, so the lead still reads database and security changes. Reviewdog posts open-source static-analysis comments on changed PR lines.
 - **Out of MVP scope:** real payment custody, provider integration, and claims of regulated escrow.
