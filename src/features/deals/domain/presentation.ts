@@ -53,3 +53,13 @@ export function eventLabel(eventType: string): string {
 	};
 	return labels[eventType] ?? eventType.replaceAll("_", " ");
 }
+
+export function ledgerLabel(entryType: string): string {
+	if (entryType === "seller_receipt_confirmed_simulation")
+		return "Seller receipt statement · simulated";
+	if (entryType === "deal_completed_simulation")
+		return "Deal completion · simulated";
+	if (entryType === "admin_completed_dispute_simulation")
+		return "Administrator completion · simulated";
+	return entryType.replaceAll("_", " ");
+}
