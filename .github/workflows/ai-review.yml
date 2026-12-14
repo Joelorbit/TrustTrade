@@ -1,0 +1,28 @@
+name: AI review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ai-review:
+    name: ai-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      # Reviews drafts too, so members get feedback while they work.
+      - uses: Joelorbit/code-review@v2
+        with:
+          api-key: ${{ secrets.GEMINI_API_KEY }}
+          guidelines: .github/code-review.md,docs/ARCHITECTURE.md
