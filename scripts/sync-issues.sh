@@ -5,8 +5,10 @@
 #   sudo dnf install gh && gh auth login
 # Usage, from the repository root:
 #   TT07_OWNER=github-user TT08_OWNER=github-user ./scripts/sync-issues.sh
-# TT07_OWNER and TT08_OWNER are optional. Safe to run again after editing a
-# task file or after someone accepts their invitation.
+# TT07_OWNER and TT08_OWNER are optional. Safe to run again after someone
+# accepts their invitation: an issue that was synced before keeps its body, so
+# ticked checkboxes stay ticked. After editing a task file, run with
+# RESYNC_BODY=1 to overwrite the issue bodies (this unticks every box).
 set -euo pipefail
 
 repo="${REPO:-Joelorbit/TrustTrade}"
@@ -62,6 +64,10 @@ for entry in "${tasks[@]}"; do
 			--label "status: ready" --milestone "$milestone")"
 		number="${url##*/}"
 		echo "Created #$number $title"
+	elif [[ "${RESYNC_BODY:-0}" != "1" ]] &&
+		[[ "$(gh issue view "$number" -R "$repo" --json body --jq .body)" == "> Task spec:"* ]]; then
+		gh issue edit "$number" -R "$repo" --title "$title" >/dev/null
+		echo "Kept #$number body (already synced; RESYNC_BODY=1 overwrites it)"
 	else
 		gh issue edit "$number" -R "$repo" --title "$title" --body-file "$tmp_body" >/dev/null
 		echo "Updated #$number $title"

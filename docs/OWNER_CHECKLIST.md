@@ -46,7 +46,7 @@ Do not run the migration files by hand in the SQL Editor. The workflow keeps the
 - [ ] **11. Merge the team handoff PR** (`chore/tt-01-team-handoff`) after PR #8. It moves the unfinished features into tasks TT-02 to TT-08. Afterwards the deal page, invitation page, and dispute queue show "🚧 In progress" panels where each teammate's feature goes; that is expected.
 - [ ] **12. Invite every member.** **Settings → Collaborators → Add people**. Five members are already invited; add members 7 and 8 if the team has eight people. Each person must accept the email invitation before GitHub lets you assign them.
 - [ ] **13. Give developers database access.** Either invite them to the Supabase project with the **Developer** role, or post the Project URL and publishable key in the team chat. The publishable key is designed to be shared with the app and the team; the password, token, and secret keys from the top of this page are not.
-- [ ] **14. Update the GitHub issues.** Install the GitHub CLI once (`sudo dnf install gh`), sign in (`gh auth login`), then run this from the repository root. Put the GitHub usernames of members 7 and 8 in place of the examples, or leave those variables out until they join:
+- [ ] **14. Update the GitHub issues.** Install the GitHub CLI once (`sudo dnf install gh`, or the release binary from https://cli.github.com), sign in (`gh auth login`), then run this from the repository root. Put the GitHub usernames of members 7 and 8 in place of the examples, or leave those variables out until they join:
 
   ```bash
   TT07_OWNER=member7-username TT08_OWNER=member8-username ./scripts/sync-issues.sh
