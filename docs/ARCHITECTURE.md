@@ -38,30 +38,30 @@ The browser receives only the Supabase publishable key. App secrets and service-
 
 ## Application boundaries
 
-| Area                         | Responsibility                                                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`                   | Route composition, page metadata, layouts, loading/error/not-found states, and the auth callback. Pages call feature queries and render feature UI. |
-| `src/features/auth/`         | Sign-up and sign-in forms and their user-visible feedback.                                                                                          |
-| `src/features/deals/domain/` | Pure lifecycle rules, invitation token helpers, status labels, and display formatting. No browser input is trusted as an authorization decision.    |
-| `src/features/deals/data/`   | Typed reads for the current user's deals, one deal's detail/history, and the admin dispute queue.                                                   |
-| `src/features/deals/server/` | Server actions: parse form input, require verified claims, invoke an authorized RPC, then revalidate or redirect.                                   |
-| `src/features/deals/ui/`     | Reusable forms, idempotency fields, invite/link controls, evidence forms, and action feedback.                                                      |
-| `src/lib/auth/`              | Verified Supabase claims, participant-independent admin checks, and safe local redirect validation.                                                 |
-| `src/lib/supabase/`          | Browser/server Supabase clients, cookie refresh middleware, and generated TypeScript database types.                                                |
-| `supabase/migrations/`       | Ordered database schema, policies, storage setup, and transaction commands.                                                                         |
-| `supabase/tests/`            | Disposable PostgreSQL bootstrap plus lifecycle, authorization, privacy, and retry integration checks.                                               |
+| Area                         | Responsibility                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/`                   | Route composition, page metadata, layouts, loading/error/not-found states, and the auth callback. Pages call feature queries and render feature UI.                                                                |
+| `src/features/auth/`         | Sign-up and sign-in forms and their user-visible feedback.                                                                                                                                                         |
+| `src/features/deals/domain/` | Pure lifecycle rules, invitation token helpers, status labels, and display formatting. No browser input is trusted as an authorization decision.                                                                   |
+| `src/features/deals/data/`   | Typed reads for the current user's deals, one deal's detail/history, and the admin dispute queue.                                                                                                                  |
+| `src/features/deals/server/` | Server actions (`actions.ts`): parse form input, require verified claims, invoke an authorized RPC, then revalidate or redirect. Shared input checks live in `validation.ts`, which is not a server-action module. |
+| `src/features/deals/ui/`     | Reusable forms, idempotency fields, link controls, action feedback, and `PlannedFeature`, which marks a screen area a team task is still building.                                                                 |
+| `src/lib/auth/`              | Verified Supabase claims, participant-independent admin checks, and safe local redirect validation.                                                                                                                |
+| `src/lib/supabase/`          | Browser/server Supabase clients, cookie refresh middleware, and generated TypeScript database types.                                                                                                               |
+| `supabase/migrations/`       | Ordered database schema, policies, storage setup, and transaction commands.                                                                                                                                        |
+| `supabase/tests/`            | Disposable PostgreSQL bootstrap plus lifecycle, authorization, privacy, and retry integration checks.                                                                                                              |
 
 ### Route map
 
-| Route                                    | Access and purpose                                                                                                                             |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                      | Public explanation of the demo and its no-real-money boundary.                                                                                 |
-| `/sign-in`, `/sign-up`, `/auth/callback` | Email/password account flow and verified-session callback.                                                                                     |
-| `/dashboard`                             | Signed-in user's participating deals and invitation expiry cleanup.                                                                            |
-| `/deals/new`                             | Signed-in user prepares and previews terms before creating a deal.                                                                             |
-| `/invites/[token]`                       | Opaque invitation entry. Anonymous users see only a sign-in prompt; a signed-in invitee can review terms and accept or decline.                |
-| `/deals/[id]`                            | Participant deal detail, current terms/history, status timeline, evidence, and allowed actions. Admins may inspect deals for dispute handling. |
-| `/admin/disputes`                        | Admin-only open-dispute queue and resolution controls.                                                                                         |
+| Route                                    | Access and purpose                                                                                                                                                                                                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                      | Public explanation of the demo and its no-real-money boundary.                                                                                                                                                                                                |
+| `/sign-in`, `/sign-up`, `/auth/callback` | Email/password account flow and verified-session callback.                                                                                                                                                                                                    |
+| `/dashboard`                             | Signed-in user's participating deals and invitation expiry cleanup.                                                                                                                                                                                           |
+| `/deals/new`                             | Signed-in user prepares and previews terms before creating a deal.                                                                                                                                                                                            |
+| `/invites/[token]`                       | Opaque invitation entry. Anonymous users see only a sign-in prompt; a signed-in invitee can review terms and accept or decline. **Status:** placeholder; review and accept/decline are TT-05.                                                                 |
+| `/deals/[id]`                            | Participant deal detail, current terms/history, status timeline, evidence, and allowed actions. Admins may inspect deals for dispute handling. **Status:** access checks and agreed terms done; history panels are TT-04 and step actions are TT-05 to TT-08. |
+| `/admin/disputes`                        | Admin-only open-dispute queue and resolution controls. **Status:** admin check done; queue and resolution are TT-08.                                                                                                                                          |
 
 ## Request and authorization flow
 
@@ -142,7 +142,7 @@ The buyer's currently submitted payment evidence ID is stored on the deal. The s
 - A mutating form carries a stable request key across retries. Keys are scoped by actor and operation; deal events also have a unique per-deal key.
 - Repeating the same successful request returns its recorded result rather than applying the transition or ledger entry twice.
 - Competing updates serialize on the deal-row lock. A second, conflicting command sees the new state and is rejected; an identical retry sees the existing event/result.
-- CI integration tests exercise representative lifecycle operations, authorization, RLS, and sequential idempotent retries. The transaction design uses row locks and unique keys; a true multi-session concurrency regression is still a release-hardening task for TT-04.
+- CI integration tests exercise representative lifecycle operations, authorization, RLS, and sequential idempotent retries. The transaction design uses row locks and unique keys; a true multi-session concurrency regression is still a release-hardening task for TT-01.
 
 ### Private evidence
 
@@ -197,6 +197,6 @@ See [the Supabase setup runbook](SUPABASE_SETUP.md) for the dashboard steps and 
 
 ## Current state and next review points
 
-The app, migrations, CI integration tests, and setup/release plan are on the repository branches. The owner still needs to create the hosted project, configure its GitHub deploy credentials and Auth redirects, and verify the configured app. Teammate UI review, invitation acceptance/issue assignment, and demo hosting are tracked in [the team task board](TEAM_TASKS.md).
+This document describes the target MVP design. The database layer is complete: every table, policy, storage rule, and command above is in the migrations and covered by the integration tests. The application layer is about half built: auth, the dashboard, and deal creation are done, and the remaining screens and their server actions are assigned as TT-02 to TT-08 on [the team task board](TEAM_TASKS.md). Until each task lands, its screen area shows a `PlannedFeature` placeholder. The owner still needs to create the hosted project, configure its GitHub deploy credentials and Auth redirects, and verify the configured app ([owner checklist](OWNER_CHECKLIST.md)).
 
 Before any real payment integration, add a separately reviewed provider integration, security threat model, operational runbook, monitoring/alerting, data retention/backup policy, and review of applicable Ethiopian requirements. Those needs are intentionally outside the demo MVP.

@@ -8,6 +8,27 @@ TrustTrade is a web platform for buyers and sellers to record agreed terms, paym
 
 This README is the shared project plan. The implementation uses TypeScript, Next.js, and a free Supabase PostgreSQL project. See [the architecture baseline](docs/ARCHITECTURE.md), [shared Supabase setup guide](docs/SUPABASE_SETUP.md), and [team delivery board](docs/TEAM_TASKS.md) for code boundaries, environment setup, and named assignments.
 
+## Progress
+
+**Overall: about 50% complete.** The foundation is finished; the remaining features are assigned to team members.
+
+| Area                                                                 | Task  | Owner               | Status                           |
+| -------------------------------------------------------------------- | ----- | ------------------- | -------------------------------- |
+| Project setup, CI, code review gate, docs                            | TT-01 | `@Joelorbit` (lead) | ✅ Done                          |
+| Database: schema, security rules, private storage, all deal commands | TT-01 | `@Joelorbit` (lead) | ✅ Done (with integration tests) |
+| Sign-up, sign-in, sign-out, verified sessions                        | TT-01 | `@Joelorbit` (lead) | ✅ Done                          |
+| Landing page, dashboard, create a deal with private link             | TT-01 | `@Joelorbit` (lead) | ✅ Done                          |
+| Shared Supabase project, demo deploy, release                        | TT-01 | `@Joelorbit` (lead) | ⏳ Owner steps in progress       |
+| User flows, wireframes, UI and accessibility review                  | TT-02 | `@BeteLhem401`      | ⏳ To do                         |
+| Profile page and password reset                                      | TT-03 | `@ermi-mu`          | ⏳ To do                         |
+| Deal timeline, evidence list, simulated ledger                       | TT-04 | `@FrehiwetZ`        | ⏳ To do                         |
+| Invitation review, accept/decline, link controls                     | TT-05 | `@lA12-coder`       | ⏳ To do                         |
+| Payment reference, evidence upload, seller review                    | TT-06 | `@Surafel13`        | ⏳ To do                         |
+| Terms changes, delivery proof, buyer confirmation                    | TT-07 | robarikita          | ⏳ To do                         |
+| Disputes and administrator resolution                                | TT-08 | Itspomy             | ⏳ To do                         |
+
+Each task's steps are in [the team task board](docs/TEAM_TASKS.md). Unfinished screens show a dashed **🚧 In progress** box naming their task.
+
 ## Stack and local setup
 
 - Next.js App Router, React, and TypeScript.
@@ -81,18 +102,18 @@ At appropriate points either party can raise a dispute. An authorized administra
 
 ## People and ownership
 
-The access list shows these collaborators as **pending invites**. Confirm invitations and agree on issue ownership together; the assignments below are a starting point, not assumptions about each person's skills.
+Each task has one directly responsible owner; teammates can pair and review across areas. The lead assigns GitHub issues once each invitation is accepted.
 
-| Person                         | Starting responsibility                                                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository owner (you)         | Product coordination, scope and priority, architecture decisions with the team, issue triage, integration, final review, and release/demo coordination. |
-| `@BeteLhem401` (BeteLhem)      | UI/UX lead: user flows, wireframes, visual consistency, responsive behavior, and usability/accessibility review with the team.                          |
-| `@ermi-mu` (Ermias-Mulugeta)   | Developer; take feature issues based on team agreement.                                                                                                 |
-| `@FrehiwetZ` (FrehiwetZ)       | Developer; take feature issues based on team agreement.                                                                                                 |
-| `@lA12-coder` (Lidet Admassu)  | Developer; take feature issues based on team agreement.                                                                                                 |
-| `@Surafel13` (Surafel Tesfaye) | Developer; take feature issues based on team agreement.                                                                                                 |
-
-Each issue has one directly responsible owner. Developers can pair or review across areas. The owner should assign work in the issue tracker after the team agrees on capacity and strengths.
+| Person                         | Task  | Responsibility                                                                                                          |
+| ------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------- |
+| `@Joelorbit` (team lead)       | TT-01 | Foundation, shared database, architecture, issue triage, reviewing and merging every PR, and release/demo coordination. |
+| `@BeteLhem401` (BeteLhem)      | TT-02 | UI/UX lead: user flows, wireframes, visual consistency, mobile and keyboard review, and reviewing teammates' UI PRs.    |
+| `@ermi-mu` (Ermias Mulugeta)   | TT-03 | Accounts: profile page, password reset, and session security tests.                                                     |
+| `@FrehiwetZ` (Frehiwet)        | TT-04 | Deal history: timeline, evidence list, and simulated ledger display.                                                    |
+| `@lA12-coder` (Lidet Admassu)  | TT-05 | Invitations: review, accept/decline, new link, and revoke.                                                              |
+| `@Surafel13` (Surafel Tesfaye) | TT-06 | Payment step: reusable evidence form, private file upload, and seller review.                                           |
+| robarikita                     | TT-07 | Terms changes, delivery proof, and buyer confirmation.                                                                  |
+| Itspomy                        | TT-08 | Disputes, administrator queue, and resolution.                                                                          |
 
 ## Delivery plan: start to finish
 
@@ -110,8 +131,8 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 
 - [x] Map buyer, seller, and administrator journeys, including decline, cancellation, expiry, and dispute paths.
 - [x] Define terminology, required deal fields, status transitions, and who may perform each action in the app and migrations.
-- [x] Implement responsive baseline screens for deal creation/review, invitation acceptance, timeline, evidence, delivery, disputes, and admin resolution. BeteLhem's design review and any wireframe refinements remain team work.
-- [ ] Review flows with the team before implementation; include mobile layouts, keyboard use, readable contrast, and clear error messages.
+- [x] Implement responsive foundation screens: landing page, sign-up/sign-in, dashboard, and deal creation with a pre-share review.
+- [ ] Draw user flows and wireframes for the remaining screens, and review them with the team: mobile layouts, keyboard use, readable contrast, and clear error messages (TT-02).
 - [x] Define a minimal data model and API boundaries; document decisions that affect multiple contributors.
 
 ### 3. Establish the foundation
@@ -125,18 +146,21 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 ### 4. Build the deal flow
 
 - [x] Implement deal creation, validation, a private invitation link, and a pre-share terms review.
-- [x] Store accepted terms and proposed revisions with version history and both-party acceptance.
-- [x] Implement allowed status transitions and a transaction timeline with actor and timestamp.
-- [x] Make links revocable/expirable and avoid exposing deal terms before sign-in.
-- [x] Add buyer/seller screens with responsive layouts and accessible form feedback. Team usability review remains open.
+- [x] Database commands: versioned terms with both-party acceptance, allowed status transitions, and an audit event with actor and timestamp for every action.
+- [x] Database commands: revocable, expiring invitation links that reveal no terms before sign-in.
+- [ ] Invitation review, accept/decline, new link, and revoke screens (TT-05).
+- [ ] Deal timeline, evidence list, and simulated ledger display (TT-04).
+- [ ] Terms change screens (TT-07) and the profile/password-reset screens (TT-03).
 
 ### 5. Add verification and resolution
 
-- [x] Add payment evidence and seller review states, with clear simulated-payment language throughout the UI.
-- [x] Add delivery evidence, receipt confirmation, dispute evidence, and administrator resolution.
+- [x] Database commands for payment evidence, seller review, delivery, receipt confirmation, disputes, and administrator resolution.
+- [ ] Payment reference, private file upload, and seller review screens, with clear simulated-payment wording (TT-06).
+- [ ] Delivery proof and receipt confirmation screens (TT-07).
+- [ ] Dispute, dispute evidence, admin queue, and resolution screens (TT-08).
 - [x] Record simulation ledger entries alongside audit events in atomic database commands.
 - [x] Make state-changing requests idempotent and serialize deal updates with row locks so duplicate submissions cannot duplicate ledger effects.
-- [x] Restrict evidence access to participants and authorized administrators; validate file signatures, type, and size.
+- [x] Restrict evidence access to participants and authorized administrators (private bucket and policies); shared file signature, type, and size checks with unit tests.
 
 ### 6. Verify, review, and harden
 
@@ -144,7 +168,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 - [x] Run the documented lint, typecheck, unit test, build, and disposable PostgreSQL migration checks locally; GitHub Actions repeats them on pushes and PRs.
 - [ ] Walk through the UI against a configured shared Supabase project with the buyer and seller demo accounts; test rejected payment and dispute screens.
 - [x] Review privacy, share-link handling, upload validation, database authorization, and secret handling. No credentials or real buyer/payment data are in the repo.
-- [ ] Have BeteLhem and a developer inspect mobile/keyboard behavior and record any follow-up usability issues.
+- [ ] Inspect mobile/keyboard behavior of every screen and record follow-up usability issues (TT-02 with each feature owner).
 
 ### 7. Release and learn
 
@@ -181,7 +205,7 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 
 - **Unit:** required fields and validation; lifecycle transition rules; agreement version acceptance; ledger arithmetic and append-only behavior.
 - **Database integration:** `supabase/tests/transaction_commands.sql` checks buyer/seller/admin permissions, private evidence policies, invitation expiry, term revisions, idempotent retries, and dispute resolution. CI applies both migrations to disposable PostgreSQL before running it.
-- **Concurrency:** database commands lock deal rows and use unique idempotency/event keys. The current integration suite checks sequential retries and duplicate-effect prevention; a multi-session race check remains part of TT-04 review before release.
+- **Concurrency:** database commands lock deal rows and use unique idempotency/event keys. The current integration suite checks sequential retries and duplicate-effect prevention; a multi-session race check remains a release check for TT-01.
 - **End-to-end or manual smoke:** create deal → accept terms → submit/review simulated payment evidence → record delivery → confirm or dispute → inspect history.
 - **CI/review:** GitHub Actions runs lint, typecheck, unit tests, production build, and database integration checks. Reviewdog reports Biome findings on changed lines in same-repository PRs; these comments are guidance, not human approval.
 
@@ -207,14 +231,14 @@ Work in small, demonstrable increments. Close a phase when its checklist is sati
 
 ## Risks and decisions to track
 
-| Topic                            | Plan                                                                                                                                               |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Real-money expectations          | Label simulation clearly in product copy, demos, and documentation; keep actual payment movement out of the MVP.                                   |
-| Disagreement about terms         | Preserve accepted versions and require both parties to accept a change.                                                                            |
-| Link leakage                     | Use opaque, revocable, expiring links and require sign-in or an appropriate verification step before revealing deal details.                       |
-| Duplicate or conflicting updates | Use server-side transition checks, database transactions/constraints, and idempotent operations.                                                   |
-| Scope growth                     | Put marketplace expansion, chat, identity verification, and live payment integrations in a later roadmap; prioritize the complete core flow first. |
-| Stack and deployment             | TypeScript/Next.js/Supabase selected for the MVP; choose a free app host after auth and database flows work.                                       |
+| Topic                            | Plan                                                                                                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Real-money expectations          | Label simulation clearly in product copy, demos, and documentation; keep actual payment movement out of the MVP.                                                            |
+| Disagreement about terms         | Preserve accepted versions and require both parties to accept a change.                                                                                                     |
+| Link leakage                     | Use opaque, revocable, expiring links and require sign-in or an appropriate verification step before revealing deal details.                                                |
+| Duplicate or conflicting updates | Use server-side transition checks, database transactions/constraints, and idempotent operations.                                                                            |
+| Scope growth                     | Put marketplace expansion, chat, identity verification, and live payment integrations in a later roadmap; prioritize the complete core flow first.                          |
+| Stack and deployment             | TypeScript/Next.js/Supabase selected for the MVP; Vercel is connected and builds every push. Production environment values are added at release (owner checklist, step 18). |
 
 ## After the MVP
 
@@ -222,11 +246,9 @@ Consider provider integration, a fuller marketplace, notifications, richer dispu
 
 ## Project status
 
-Starter foundation is pushed; feature development follows the [team task board](docs/TEAM_TASKS.md).
-
-- **Current phase:** Core MVP implementation is ready for shared-project setup and teammate review.
-- **Next milestone:** Owner creates/configures the shared Supabase project and GitHub deploy credentials; the migration workflow applies the schema, then the team verifies the guided UI smoke flow. The owner's ordered manual steps are in the [owner checklist](docs/OWNER_CHECKLIST.md).
-- **Implemented in the repository:** Email/password auth, verified claims, RLS and transactional RPCs, private invitation create/accept/revoke/reissue/expiry, versioned terms, idempotent payment evidence and seller review, private file evidence, delivery confirmation, disputes/admin queue, simulated ledger, responsive screens, unit/database integration tests, and CI.
+- **Current phase:** about 50% complete. The foundation (TT-01) is finished; feature tasks TT-02 to TT-08 are assigned on [the team task board](docs/TEAM_TASKS.md). See **Progress** at the top of this page.
+- **Next milestone:** the lead creates the shared Supabase project and its GitHub deploy credentials, and the migration workflow applies the schema ([owner checklist](docs/OWNER_CHECKLIST.md)). Then each member builds their task on a branch and opens a PR.
+- **Implemented in the repository:** email/password auth, verified claims, the full database (schema, RLS, private evidence storage, transactional and idempotent commands for every deal step, simulated ledger), integration and unit tests, CI, the dashboard, and deal creation with a private invitation link.
+- **Being built by the team:** invitation review, payment and delivery evidence screens, terms changes, deal history display, disputes and admin resolution, profile and password reset, and the UI/accessibility review.
 - **GitHub review controls:** `main` requires `database`, `quality`, and `owner-review`; teammate PRs require owner approval while owner-authored PRs do not. An owner-only ruleset restricts merges to the repository owner. Reviewdog posts open-source static-analysis comments on changed PR lines.
-- **Still pending outside the code:** Hosted Supabase project and per-developer `.env.local`, owner review/usability pass, assignments to #2/#4/#5 after their pending collaborator invitations are accepted, and free-host deployment.
-- **Out of MVP scope:** Real payment custody, provider integration, and claims of regulated escrow.
+- **Out of MVP scope:** real payment custody, provider integration, and claims of regulated escrow.
