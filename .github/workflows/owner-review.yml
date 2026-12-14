@@ -78,8 +78,34 @@ jobs:
           const owner = process.env.OWNER_LOGIN.toLowerCase();
           const author = process.env.PR_AUTHOR.toLowerCase();
 
-          if (author === owner) {
-            console.log(`PR authored by @${owner}; no reviewer is needed.`);
+          const headers = {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${process.env.GH_TOKEN}`,
+            "X-GitHub-Api-Version": "2022-11-28",
+          };
+
+          // The owner opens starter PRs for teammates, so look at who wrote
+          // the commits, not only who opened the PR.
+          const commitAuthors = new Set();
+          for (let page = 1; page <= 3; page += 1) {
+            const url = new URL(
+              `https://api.github.com/repos/${process.env.GH_REPOSITORY}/pulls/${process.env.PR_NUMBER}/commits`,
+            );
+            url.searchParams.set("per_page", "100");
+            url.searchParams.set("page", String(page));
+            const response = await fetch(url, { headers });
+            if (!response.ok) {
+              throw new Error(`GitHub commit lookup failed with HTTP ${response.status}`);
+            }
+            const batch = await response.json();
+            for (const commit of batch) {
+              commitAuthors.add((commit.author?.login ?? "unknown").toLowerCase());
+            }
+            if (batch.length < 100) break;
+          }
+
+          if (author === owner && [...commitAuthors].every((login) => login === owner)) {
+            console.log(`PR and commits by @${owner}; no reviewer is needed.`);
             process.exit(0);
           }
 
@@ -91,13 +117,7 @@ jobs:
             url.searchParams.set("per_page", "100");
             url.searchParams.set("page", String(page));
 
-            const response = await fetch(url, {
-              headers: {
-                Accept: "application/vnd.github+json",
-                Authorization: `Bearer ${process.env.GH_TOKEN}`,
-                "X-GitHub-Api-Version": "2022-11-28",
-              },
-            });
+            const response = await fetch(url, { headers });
 
             if (!response.ok) {
               throw new Error(`GitHub review lookup failed with HTTP ${response.status}`);

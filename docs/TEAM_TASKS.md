@@ -53,7 +53,7 @@ If the team has fewer than eight people, the lead reassigns TT-07 and TT-08. Upd
    npm run lint && npm run typecheck && npm test && npm run build
    ```
 
-5. Push with `git push`. Your commits appear in your draft pull request and the checks run. When your task's "Done when" boxes are ticked and the checks are green, add screenshots for screen changes and click **Ready for review**.
+5. Push with `git push`. Your commits appear in your draft pull request and the checks run. When your task's "Done when" boxes are ticked and the checks are green, add screenshots for screen changes and click **Ready for review**, then **Enable auto-merge** (merge commit). Your PR merges by itself as soon as the lead approves it.
 6. Wait for the green checks and the lead's review. To fix review comments, commit and push again on the same branch.
 7. If `main` changed while you worked, update your branch with `git pull origin main`, fix any conflicts, and push.
 
